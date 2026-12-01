@@ -171,11 +171,39 @@
         .mars-intro { margin: 0 auto 18px; color: var(--muted); font-size: 12px; }
         .mars-businesses { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 13px; text-align: left; }
         .mars-business { display: flex; min-height: 190px; flex-direction: column; justify-content: space-between; padding: 16px; border: 1px solid #6c3930; border-radius: 8px; background: linear-gradient(145deg, #291a1a, #17151a); }
+        .mars-scene { position:relative; height:112px; overflow:hidden; margin:0 0 14px; border:1px solid #704137; border-radius:8px; background:linear-gradient(#2c2330 0 50%,#6b4131 51% 59%,#31231f 60%); isolation:isolate; }
+        .mars-scene::before { position:absolute; right:-8%; bottom:-33%; left:-8%; height:72%; border-radius:50% 50% 0 0; background:linear-gradient(180deg,#bd6845,#68352c); content:""; }
+        .mars-scene::after { position:absolute; right:-20%; bottom:22%; left:-20%; height:2px; background:#ffbe7277; box-shadow:0 0 12px #ff895c66; content:""; animation:mars-horizon 4s ease-in-out infinite alternate; }
+        .mars-scene span { position:absolute; z-index:1; bottom:25%; left:46%; font-size:36px; filter:drop-shadow(0 5px 5px #160c0a99); animation:mars-scene-float 2.4s ease-in-out infinite alternate; }
+        .mars-scene i { position:absolute; z-index:1; right:12%; bottom:26%; width:20%; height:48%; border:2px solid #e6a16b88; border-bottom:0; border-radius:50% 50% 0 0; background:linear-gradient(90deg,#ffbd7022,#ffa55e44); }
+        .mars-scene b { position:absolute; top:14px; right:14px; width:6px; height:6px; border-radius:50%; background:#fff0c4; box-shadow:-38px 21px 0 #fff0c488,-92px 2px 0 #fff0c477,34px 42px 0 #fff0c488; animation:mars-stars 2.2s ease-in-out infinite alternate; }
+        .mars-scene[data-business="dustMine"] { background:linear-gradient(#30303a 0 45%,#7d4a36 46% 58%,#34221e 59%); }
+        .mars-scene[data-business="dustMine"] span { left:24%; bottom:29%; }
+        .mars-scene[data-business="roverRacing"]::after { bottom:16%; height:17px; border-top:2px dashed #e2c29a; border-bottom:2px dashed #e2c29a; background:#291e1a; animation:track-drift 1.4s linear infinite; }
+        .mars-scene[data-business="roverRacing"] span { left:20%; bottom:16%; animation:rover-dash 2.1s ease-in-out infinite alternate; }
+        .mars-scene[data-business="domeResort"] { background:linear-gradient(#8b5150 0 47%,#bd7851 48% 60%,#482b2b 61%); }
+        .mars-scene[data-business="domeResort"] i { right:35%; bottom:18%; width:30%; height:68%; border-width:3px; border-radius:50% 50% 6px 6px; }
+        .mars-scene[data-business="relicExchange"] { background:radial-gradient(circle at 50% 68%,#af723a66,transparent 30%),linear-gradient(#211e32,#7c493b 59%,#32211e); }
+        .mars-scene[data-business="relicExchange"] span { bottom:29%; animation:relic-turn 5s linear infinite; }
+        .mars-scene[data-business="orbitalPort"] { background:radial-gradient(ellipse at 50% 75%,#c27b5166,transparent 45%),linear-gradient(#10182a,#382d41 70%,#1e1a20); }
+        .mars-scene[data-business="orbitalPort"] span { left:18%; bottom:45%; animation:ship-cross 5s ease-in-out infinite alternate; }
+        .mars-scene[data-business="terraforming"] { background:linear-gradient(#4b7180 0 48%,#785141 49% 62%,#31231f 63%); }
+        .mars-scene[data-business="terraforming"] i { right:20%; bottom:20%; width:3px; height:34%; border:0; border-radius:100% 0; background:#73c888; box-shadow:-15px 14px 0 -1px #73c888,14px 6px 0 -1px #73c888; transform:rotate(22deg); }
+        @keyframes mars-scene-float { to { transform:translateY(-5px); } }
+        @keyframes mars-horizon { to { transform:translateX(6%); opacity:.55; } }
+        @keyframes mars-stars { to { opacity:.45; } }
+        @keyframes track-drift { to { background-position:48px 0; } }
+        @keyframes rover-dash { to { left:67%; transform:translateY(-3px); } }
+        @keyframes relic-turn { to { transform:rotateY(360deg) translateY(-4px); } }
+        @keyframes ship-cross { to { left:72%; transform:translateY(-10px) rotate(-8deg); } }
         .mars-business h3 { margin: 0 0 7px; color: #ffd2be; font-size: 15px; }
         .mars-business p { margin: 5px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
         .mars-business p strong { color: #fff; }
         .mars-business .action-btn { border-color: #754034; background: #39211e; }
         .mars-business .action-btn:hover:not(:disabled) { border-color: #ff8a65; background: #623126; }
+        .mars-contract-board { margin: 18px 0; padding: 16px; border: 1px solid #6c3930; border-radius: 8px; background: linear-gradient(145deg, #291a1a, #17151a); text-align: left; }
+        .mars-contract-board h3 { margin: 0 0 7px; color: #ffd2be; font-size: 14px; }
+        .mars-contract-board p { margin: 6px 0; color: var(--muted); font-size: 11px; }
         .landing-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; align-items: center; justify-items: center; padding: 28px 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, #251018, #080a0f 65%); }
         .landing-overlay[hidden] { display: none; }
         .landing-copy { z-index: 2; text-align: center; }
@@ -228,6 +256,8 @@
             <a href="stocks.html">📈 Markets</a>
             <a href="casino.html">🎰 Casino</a>
             <a href="team-manager.html">🏆 Team Manager</a>
+            <a id="index-void-link" href="void-3002.html" aria-disabled="true" title="Conquer Mars to unlock Void">◉ Void 3002</a>
+            <a id="index-susland-link" href="susland.html" title="Open Susland activities">🌿 Susland</a>
         </nav>
     </header>
 
@@ -258,7 +288,7 @@
         <span class="balance-label">YOUR SUS BALANCE</span>
         <div class="main-display">$<span id="sus-points">0</span></div>
         <div class="sub-display">
-            SPS: $<span id="sps-display">0</span> | Multiplier: <span id="prestige-display">1</span>x | Aura Bonus: +<span id="aura-bonus-display">0</span>%
+            SPS: $<span id="sps-display">0</span> | Multiplier: <span id="prestige-display">1</span>x
         </div>
     </div>
 
@@ -268,7 +298,13 @@
     </nav>
     <nav class="planet-links" aria-label="Planet industries">
         <a id="void-link" href="void-3002.html" aria-disabled="true" title="Conquer Mars to unlock Void">🔒 VOID 3002</a>
+        <a id="susland-link" href="susland.html" title="Open Susland activities">🌿 SUSLAND ACTIVITY DECK</a>
     </nav>
+    <section class="world-goal" aria-label="Tax office">
+        <div class="world-goal-heading"><span>UNEXPECTED TAX OFFICE</span><span id="tax-status">Checking your records…</span></div>
+        <p id="tax-detail">Your clicks and passive income pay in full. Pay surprise tax bills before random fines begin.</p>
+        <button id="pay-tax-btn" class="action-btn" onclick="payTaxes()" disabled>No bill to pay</button>
+    </section>
 
     <section id="earth-world">
     <div class="world-goal" aria-label="Earth world objective">
@@ -276,37 +312,37 @@
         <div class="goal-track"><div id="world-one-progress" class="goal-fill"></div></div>
         <p>Build your empire and reach 1B SUS to win Earth and unlock Mars.</p>
     </div>
-
     <div class="clicker-stage">
         <div class="clicker-halo" aria-hidden="true"></div>
         <button id="main-clicker" onclick="clickSussy(event)" aria-label="Click to earn Sus">GET SUSSY</button>
     </div>
     <div id="click-streak" class="click-streak" aria-live="polite">Tap to start your streak</div>
+    <button id="income-boost-btn" class="action-btn" onclick="pressSuspiciousIncomeButton()">CLAIM 2× INCOME BOOST</button>
     <button id="day-trade-btn" onclick="location.href='stocks.html'">📈 Sussy Stock Exchange (SSX)</button>
 
     <div class="grid-container">
         <div class="panel">
             <div>
                 <h3>Crewmate Disguise</h3>
-                <p>Increases cash per click.</p>
+                <p>Increases cash per click. Upgrade costs rise quickly.</p>
                 <p>Current Power: +$<span id="click-power-display">1</span>/click</p>
             </div>
-            <button id="btn-disguise" class="action-btn" onclick="buyDisguise()">Cost: $<span id="cost-disguise">15</span></button>
+            <button id="btn-disguise" class="action-btn" onclick="buyDisguise()">Cost: $<span id="cost-disguise">50</span></button>
         </div>
 
         <div class="panel">
             <div>
                 <h3>Vent Shortcut</h3>
-                <p>Generates passive income streams.</p>
+                <p>Generates passive income streams. Upgrade costs rise quickly.</p>
             </div>
-            <button id="btn-vent" class="action-btn" onclick="buyVent()">Cost: $<span id="cost-vent">100</span></button>
+            <button id="btn-vent" class="action-btn" onclick="buyVent()">Cost: $<span id="cost-vent">300</span></button>
         </div>
 
         <div class="panel gamble-panel">
             <div>
                 <h3>🎰 Double or Coderot</h3>
-                <p>50% Chance: Double your cash.</p>
-                <p>50% Chance: Wipe your current bank account.</p>
+                <p>25% chance: Double your cash.</p>
+                <p>75% chance: Bankruptcy. Your wallet is wiped.</p>
             </div>
             <button id="btn-gamble" class="action-btn" onclick="gambleEverything()">SPIN THE WHEEL</button>
         </div>
@@ -315,28 +351,16 @@
             <div>
                 <h3>🧬 Transmutation (Prestige)</h3>
                 <p>Reset assets for permanent income multipliers.</p>
-                <p>Requires $100,000.</p>
+                <p>Requires <span id="prestige-requirement">$1,000,000</span>; each prestige costs more.</p>
             </div>
             <button id="btn-prestige" class="action-btn" onclick="prestige()">Prestige (+<span id="pending-prestige">0</span> Mult)</button>
         </div>
 
         <div class="panel achievement-panel">
             <div>
-                <h3>🏆 AURA TRACKER</h3>
-                <p>Bankruptcies: <span id="stat-losses">0</span></p>
-                <div class="badge-list">
-                <p id="badge-1" style="color: #444;"> CODEROT CASUAL (+10% Boost)</p>
-                <p id="badge-2" style="color: #444;"> SKIBIDI DEGEN (+25% Boost)</p>
-                <p id="badge-3" style="color: #444;"> ULTRA BRAINROT (+50% Boost)</p>
-                <p id="badge-4" style="color: #444;"> SUPREME SUSSY (+100% Boost)</p>
-                <p id="badge-5" style="color: #444;"> LEGENDARY IMPOSTOR (+200% Boost)</p>
-                <p id="badge-6" style="color: #444;"> GOD OF SUSSY (+500% Boost)</p>
-                <p id="badge-7" style="color: #444;"> ULTIMATE BRAINROT (+1000% Boost)</p>
-                <p id="badge-8" style="color: #444;"> SUPREME SKIBIDI (+2000% Boost)</p>
-                <p id="badge-9" style="color: #444;"> COSMIC IMPOSTOR (+5000% Boost)</p>
-                <p id="badge-10" style="color: #444;"> TRANSCENDENT SUSSY (+10000% Boost)</p>
-                <p id="badge-11" style="color: #444;"> ULTIMATE BRAINROT (+20000% Boost)</p>
-                </div>
+                <h3>📉 BANKRUPTCY RECORD</h3>
+                <p>Times the wallet hit zero: <span id="stat-losses">0</span></p>
+                <p>Bankruptcy earns no bonuses. Try not to make this number impressive.</p>
             </div>
         </div>
 
@@ -351,6 +375,13 @@
             <div class="goal-track"><div id="mars-world-progress" class="goal-fill"></div></div>
             <p id="mars-world-status">Build the Martian empire and reach 1T SUS to win Mars.</p>
         </div>
+        <h2 class="mars-heading">📦 Frontier Freight Exchange</h2>
+        <p class="mars-intro">Operate industries to produce cargo, accept a buyer's order, and ship when your stock is ready. Different sectors have different markets and payouts.</p>
+        <div id="mars-contract-board" class="mars-contract-board" aria-live="polite">
+            <h3 id="mars-contract-title">Open freight orders</h3>
+            <p id="mars-contract-status">Accept an order from an established operation. Cargo is produced over time and the payout arrives when the shipment clears customs.</p>
+            <button id="mars-contract-fulfill" class="action-btn" onclick="fulfillMarsContract()" hidden disabled></button>
+        </div>
         <div id="mars-businesses" class="mars-businesses"></div>
     </section>
 
@@ -362,6 +393,7 @@
         let clickStreak = 0;
         let lastClickAt = 0;
         let streakTimeout = null;
+        let temporaryIncomeBoostUntil = 0;
         function initAudio() { if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } }
 
         function playSound(type) {
@@ -392,21 +424,70 @@
         let priceHistory = [];
         const EARTH_GOAL = 1000000000;
         const MARS_GOAL = 1000000000000;
+        const PRESTIGE_BASE_REQUIREMENT = 1000000;
         const MARS_BUSINESS_TYPES = [
-            { id: 'dustMine', icon: '⛏️', name: 'Red Dust Mine', detail: 'Strip-mine spicy iron and suspiciously valuable space rocks.', cost: 50000000000, baseSps: 25000000 },
-            { id: 'domeResort', icon: '🏨', name: 'Dome Resort', detail: 'Luxury low-gravity vacations with premium oxygen packages.', cost: 250000000000, baseSps: 200000000 },
-            { id: 'roverRacing', icon: '🏎️', name: 'Rover Racing League', detail: 'High-speed crater circuits and extremely questionable pit crews.', cost: 2000000000000, baseSps: 3000000000 },
-            { id: 'relicExchange', icon: '👽', name: 'Alien Relic Exchange', detail: 'Trade artifacts, rumors, and one definitely real UFO receipt.', cost: 20000000000000, baseSps: 50000000000 },
-            { id: 'orbitalPort', icon: '🛰️', name: 'Orbital Cargo Port', detail: 'Ship interplanetary goods before the next solar-system trend.', cost: 200000000000000, baseSps: 1000000000000 },
-            { id: 'terraforming', icon: '🌱', name: 'Terraforming Syndicate', detail: 'Sell breathable air futures. The atmosphere is not included.', cost: 2000000000000000, baseSps: 25000000000000 }
+            { id: 'dustMine', icon: '⛏️', name: 'Red Dust Mine', product: 'Refined iron', detail: 'Extract iron-rich basalt and sell refined feedstock to construction crews.', cost: 250000000, baseSps: 1250000 },
+            { id: 'domeResort', icon: '🏨', name: 'Dome Resort', product: 'Habitat bookings', detail: 'Sell low-gravity stays with premium oxygen and life-support packages.', cost: 5000000000, baseSps: 10000000 },
+            { id: 'roverRacing', icon: '🏎️', name: 'Rover Racing League', product: 'Race telemetry', detail: 'License crater-race data to navigation and rover manufacturers.', cost: 80000000000, baseSps: 150000000 },
+            { id: 'relicExchange', icon: '👽', name: 'Relic Exchange', product: 'Artifact dossiers', detail: 'Authenticate and broker alien artifacts for research institutions.', cost: 1200000000000, baseSps: 2500000000 },
+            { id: 'orbitalPort', icon: '🛰️', name: 'Orbital Cargo Port', product: 'Freight slots', detail: 'Auction reserved cargo capacity on interplanetary shipping routes.', cost: 20000000000000, baseSps: 50000000000 },
+            { id: 'terraforming', icon: '🌱', name: 'Terraforming Syndicate', product: 'Atmosphere credits', detail: 'Sell verified oxygen and water-production credits to new settlements.', cost: 300000000000000, baseSps: 1250000000000 }
         ];
         let landingActive = false;
 
         function getMarsSPS() {
             return MARS_BUSINESS_TYPES.reduce((total, business) => {
                 const owned = Math.max(0, Number(game.marsBusinesses[business.id]) || 0);
-                return total + business.baseSps * (Math.pow(1.6, owned) - 1) / 0.6;
-            }, 0);
+                return total + business.baseSps * (Math.pow(1.4, owned) - 1) / 0.4;
+            }, 0) * Math.pow(1.05, game.marsResearch.length);
+        }
+
+        function marsProductionRate(business, owned = Number(game.marsBusinesses[business.id]) || 0) {
+            return owned * (0.08 + Math.min(1, owned * 0.01));
+        }
+
+        function ensureMarsSaveState() {
+            game.marsInventory ||= {};
+            MARS_BUSINESS_TYPES.forEach(business => {
+                game.marsInventory[business.id] = Math.max(0, Number(game.marsInventory[business.id]) || 0);
+            });
+            if (!game.marsContract || typeof game.marsContract !== 'object' || Array.isArray(game.marsContract)) {
+                game.marsContract = { activeBusiness: '', target: 0, reward: 0, completed: 0 };
+            }
+            game.marsContract.completed = Math.max(0, Number(game.marsContract.completed) || 0);
+            game.marsContract.target = Math.max(0, Number(game.marsContract.target) || 0);
+            game.marsContract.reward = Math.max(0, Number(game.marsContract.reward) || 0);
+            if (!MARS_BUSINESS_TYPES.some(item => item.id === game.marsContract.activeBusiness)) {
+                game.marsContract.activeBusiness = '';
+                game.marsContract.target = 0;
+                game.marsContract.reward = 0;
+            }
+        }
+
+        function acceptMarsContract(id) {
+            const business = MARS_BUSINESS_TYPES.find(item => item.id === id);
+            if (!business || game.marsContract.activeBusiness || !game.marsBusinesses[id]) return;
+            const completed = Math.max(0, game.marsContract.completed || 0);
+            game.marsContract.activeBusiness = id;
+            game.marsContract.target = 50 + completed * 10;
+            game.marsContract.reward = Math.floor(business.cost * (0.05 + Math.min(completed, 10) * 0.01));
+            saveGame();
+            updateUI();
+        }
+
+        function fulfillMarsContract() {
+            const contract = game.marsContract;
+            const business = MARS_BUSINESS_TYPES.find(item => item.id === contract.activeBusiness);
+            if (!business || (Number(game.marsInventory[contract.activeBusiness]) || 0) < contract.target) return;
+            game.marsInventory[contract.activeBusiness] -= contract.target;
+            game.susPoints += contract.reward;
+            game.marsContract.completed += 1;
+            game.marsContract.activeBusiness = '';
+            game.marsContract.target = 0;
+            game.marsContract.reward = 0;
+            playSound('win');
+            saveGame();
+            updateUI();
         }
 
         function buildMarsBusinesses() {
@@ -414,12 +495,15 @@
             container.innerHTML = MARS_BUSINESS_TYPES.map(business => `
                 <article class="mars-business">
                     <div>
+                        <div class="mars-scene" data-business="${business.id}" aria-hidden="true"><span>${business.icon}</span><i></i><b></b></div>
                         <h3>${business.icon} ${business.name}</h3>
                         <p>${business.detail}</p>
                         <p id="mars-owned-${business.id}">Owned: 0</p>
                         <p>Income: <strong id="mars-income-${business.id}">0</strong> SUS/sec</p>
+                        <p>${business.product}: <strong id="mars-stock-${business.id}">0</strong> · <span id="mars-production-${business.id}">0</span>/sec</p>
                     </div>
                     <button id="mars-buy-${business.id}" class="action-btn" onclick="buyMarsBusiness('${business.id}')">Establish · <span id="mars-cost-${business.id}">0</span> SUS</button>
+                    <button id="mars-order-${business.id}" class="action-btn" onclick="acceptMarsContract('${business.id}')" disabled>Accept cargo order</button>
                 </article>
             `).join('');
         }
@@ -428,7 +512,7 @@
             const business = MARS_BUSINESS_TYPES.find(item => item.id === id);
             if (!business || !game.marsUnlocked) return;
             const owned = Math.max(0, Number(game.marsBusinesses[id]) || 0);
-            const cost = Math.floor(business.cost * Math.pow(1.8, owned));
+            const cost = Math.floor(business.cost * Math.pow(2.5, owned));
             if (game.susPoints < cost) return;
             game.susPoints -= cost;
             game.marsBusinesses[id] = owned + 1;
@@ -440,12 +524,45 @@
         function updateMarsBusinessUI() {
             MARS_BUSINESS_TYPES.forEach(business => {
                 const owned = Math.max(0, Number(game.marsBusinesses[business.id]) || 0);
-                const cost = Math.floor(business.cost * Math.pow(1.8, owned));
-                const income = business.baseSps * (Math.pow(1.6, owned) - 1) / 0.6;
-                document.getElementById(`mars-owned-${business.id}`).innerText = `Owned: ${owned.toLocaleString()}`;
-                document.getElementById(`mars-income-${business.id}`).innerText = Math.floor(income).toLocaleString();
-                document.getElementById(`mars-cost-${business.id}`).innerText = cost.toLocaleString();
+                const cost = Math.floor(business.cost * Math.pow(2.5, owned));
+                const income = business.baseSps * (Math.pow(1.4, owned) - 1) / 0.4;
+                document.getElementById(`mars-owned-${business.id}`).innerText = `Owned: ${formatCompactNumber(owned, 0)}`;
+                document.getElementById(`mars-income-${business.id}`).innerText = formatCompactNumber(income);
+                document.getElementById(`mars-cost-${business.id}`).innerText = formatCompactNumber(cost);
                 document.getElementById(`mars-buy-${business.id}`).disabled = !game.marsUnlocked || game.susPoints < cost;
+                document.getElementById(`mars-stock-${business.id}`).innerText = formatCompactNumber(game.marsInventory[business.id] || 0);
+                document.getElementById(`mars-production-${business.id}`).innerText = formatCompactNumber(marsProductionRate(business), 2);
+            });
+            updateMarsContractUI();
+        }
+
+        function updateMarsContractUI() {
+            const contract = game.marsContract;
+            const business = MARS_BUSINESS_TYPES.find(item => item.id === contract.activeBusiness);
+            const title = document.getElementById('mars-contract-title');
+            const status = document.getElementById('mars-contract-status');
+            const fulfill = document.getElementById('mars-contract-fulfill');
+            if (!business) {
+                title.textContent = `Open freight orders · ${game.marsContract.completed || 0} completed`;
+                status.textContent = 'Accept an order from an established operation. Cargo is produced over time and the payout arrives when the shipment clears customs.';
+                fulfill.hidden = true;
+                MARS_BUSINESS_TYPES.forEach(item => {
+                    const button = document.getElementById(`mars-order-${item.id}`);
+                    button.disabled = Boolean(contract.activeBusiness) || !game.marsUnlocked || !game.marsBusinesses[item.id];
+                    button.textContent = game.marsBusinesses[item.id] ? `Accept ${item.product} order` : 'Establish operation to unlock';
+                });
+                return;
+            }
+            const stock = Number(game.marsInventory[business.id]) || 0;
+            title.textContent = `Active shipment · ${business.product}`;
+            status.textContent = `Buyer requires ${formatCompactNumber(contract.target, 1)} units; warehouse holds ${formatCompactNumber(stock, 1)}. Contract payout: $${formatCompactNumber(contract.reward)}.`;
+            fulfill.hidden = false;
+            fulfill.disabled = stock < contract.target;
+            fulfill.textContent = stock < contract.target ? `Loading cargo · ${formatCompactNumber(stock, 1)} / ${formatCompactNumber(contract.target, 1)}` : 'Clear customs and collect payout';
+            MARS_BUSINESS_TYPES.forEach(item => {
+                const button = document.getElementById(`mars-order-${item.id}`);
+                button.disabled = true;
+                button.textContent = item.id === business.id ? 'Shipment in progress' : 'Another shipment is active';
             });
         }
 
@@ -480,6 +597,10 @@
                 game.voidUnlocked = true;
                 progressionChanged = true;
             }
+            if (!game.suslandUnlocked) {
+                game.suslandUnlocked = true;
+                progressionChanged = true;
+            }
             if (progressionChanged) saveGame();
             if (game.marsUnlocked && !game.marsLandingSeen) showMarsLanding();
         }
@@ -501,13 +622,18 @@
 
         function loadGame() {
             if (game.lastSaved > 0) {
-                let elapsedSeconds = Math.floor((Date.now() - game.lastSaved) / 1000);
-                let sps = getSPS();
+                let elapsedSeconds = Math.min(3600, Math.floor((Date.now() - game.lastSaved) / 1000));
+                let sps = getGrossSPS();
                 if (elapsedSeconds > 0 && sps > 0) {
                     let offlineEarnings = elapsedSeconds * sps;
+                    const walletBeforeOfflineIncome = game.susPoints;
                     game.susPoints += offlineEarnings;
+                    const creditedOfflineEarnings = game.susPoints - walletBeforeOfflineIncome;
+                    MARS_BUSINESS_TYPES.forEach(business => {
+                        game.marsInventory[business.id] = (Number(game.marsInventory[business.id]) || 0) + marsProductionRate(business) * elapsedSeconds;
+                    });
                     setTimeout(() => {
-                        alert(`💰 CODEROT INCOME GENERATED WHILE AWAY!\n\nYou accumulated $${Math.floor(offlineEarnings).toLocaleString()} while touchin' grass for ${elapsedSeconds} seconds.`);
+                        showSitePopup(`Offline income: $${Math.floor(creditedOfflineEarnings).toLocaleString()} SUS added to your wallet.`, { type: 'success', theme: game.currentWorld === 'mars' ? 'mars' : 'earth' });
                         updateUI();
                     }, 500);
                 }
@@ -519,7 +645,8 @@
         }
 
         function clearSave() {
-            if(confirm("Permanently wipe your meta account?")) {
+            showSiteConfirm("Permanently wipe your meta account?", { confirmText: 'Wipe save', cancelText: 'Keep save' }).then((confirmed) => {
+                if (!confirmed) return;
                 localStorage.removeItem(SAVE_KEY);
                 localStorage.removeItem(SAVE_BACKUP_KEY);
                 localStorage.removeItem('sussy_clicker_save_v4');
@@ -528,28 +655,59 @@
                 localStorage.removeItem('playerSusCurrency');
                 window.game = JSON.parse(JSON.stringify(DEFAULT_GAME));
                 location.reload();
+            });
+        }
+
+        function getEffectivePrestigeMultiplier() { return Math.sqrt(Math.max(1, game.prestigeMultiplier)); }
+        function getPrestigeRequirement() {
+            return Math.floor(PRESTIGE_BASE_REQUIREMENT * Math.pow(1.8, Math.max(0, game.prestigeMultiplier - 1)));
+        }
+        function getTemporaryIncomeMultiplier() { return Date.now() < temporaryIncomeBoostUntil ? 2 : 1; }
+        function getClickPower() {
+            const relicMultiplier = hasRelic('mewing') ? 2 : 1;
+            return game.basePointsPerClick * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier();
+        }
+        function getGrossSPS() {
+            const relicMultiplier = hasRelic('mewing') ? 0.5 : 1;
+            return (game.baseAutoSusPerSecond + getMarsSPS()) * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier();
+        }
+        function getSPS() {
+            return getGrossSPS();
+        }
+        function formatSPS(rate) {
+            const value = Number(rate);
+            if (!Number.isFinite(value)) return formatCompactNumber(value, 2);
+            return value >= 1000
+                ? formatCompactNumber(value, 2)
+                : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function payTaxes() {
+            const taxes = game.taxAccount;
+            if (!taxes?.bill || game.susPoints < taxes.bill) return;
+            const bill = taxes.bill;
+            game.susPoints -= bill;
+            taxes.bill = 0;
+            taxes.dueAt = 0;
+            taxes.lastFineAt = 0;
+            taxes.nextAssessmentAt = Date.now() + 8 * 60 * 1000 + Math.random() * 7 * 60 * 1000;
+            showSitePopup(`Tax bill paid: ${formatCompactNumber(bill)} SUS. The government is still watching.`, { type: 'success' });
+            saveGame();
+            updateUI();
+        }
+
+        function pressSuspiciousIncomeButton() {
+            const now = Date.now();
+            if (Math.random() < 0.1) {
+                temporaryIncomeBoostUntil = Math.max(now, temporaryIncomeBoostUntil) + 30 * 1000;
+                showSitePopup('A real one! Click and passive income doubled for 30 seconds.', { type: 'success' });
+            } else {
+                game.susPoints *= 0.85;
+                saveGame();
+                showSitePopup('Fake button. It took 15% of your wallet. You are a burger boy dork.', { type: 'error' });
             }
+            updateUI();
         }
-
-        function getAuraBonus() {
-            let bonus = 0;
-            if (game.totalLosses >= 1) bonus += 10;
-            if (game.totalLosses >= 5) bonus += 25;
-            if (game.totalLosses >= 10) bonus += 50;
-            if (game.totalLosses >= 20) bonus += 100;
-            if (game.totalLosses >= 50) bonus += 200;
-            if (game.totalLosses >= 100) bonus += 500;
-            if (game.totalLosses >= 200) bonus += 1000;
-            if (game.totalLosses >= 500) bonus += 2000;
-            if (game.totalLosses >= 1000) bonus += 5000;
-            if (game.totalLosses >= 2000) bonus += 10000;
-            if (game.totalLosses >= 5000) bonus += 20000;
-            if (game.totalLosses >= 10000) bonus += 50000;
-            return bonus;
-        }
-
-        function getClickPower() { return game.basePointsPerClick * game.prestigeMultiplier * (1 + getAuraBonus()/100); }
-        function getSPS() { return (game.baseAutoSusPerSecond + getMarsSPS()) * game.prestigeMultiplier * (1 + getAuraBonus()/100); }
 
         function clickSussy() {
             playSound('click');
@@ -578,7 +736,7 @@
             clickerBtn.classList.add('pulse');
             const pop = document.createElement('div');
             pop.className = 'click-pop';
-            pop.innerText = `+$${Math.floor(amount).toLocaleString()}`;
+            pop.innerText = `+$${formatCompactNumber(amount)}`;
             pop.style.left = `${rect.left + rect.width / 2}px`;
             pop.style.top = `${rect.top + window.scrollY}px`;
             document.body.appendChild(pop);
@@ -588,23 +746,33 @@
             updateUI();
         }
 
-        function buyDisguise() { if (game.susPoints >= game.costs.disguise) { game.susPoints -= game.costs.disguise; game.basePointsPerClick += 1; game.costs.disguise = Math.ceil(game.costs.disguise * 1.15); playSound('click'); updateUI(); } }
-        function buyVent() { if (game.susPoints >= game.costs.vent) { game.susPoints -= game.costs.vent; game.baseAutoSusPerSecond += 5; game.costs.vent = Math.ceil(game.costs.vent * 1.15); playSound('click'); updateUI(); } }
+        function buyDisguise() { if (game.susPoints >= game.costs.disguise) { game.susPoints -= game.costs.disguise; game.basePointsPerClick += 1; game.costs.disguise = Math.ceil(game.costs.disguise * 1.8); playSound('click'); saveGame(); updateUI(); } }
+        function buyVent() { if (game.susPoints >= game.costs.vent) { game.susPoints -= game.costs.vent; game.baseAutoSusPerSecond += 3; game.costs.vent = Math.ceil(game.costs.vent * 1.8); playSound('click'); saveGame(); updateUI(); } }
 
         function gambleEverything() {
             if (game.susPoints <= 0) return;
-            if (Math.random() < 0.5) { game.susPoints *= 2; playSound('win'); alert("🎰 SPEED BLESSED! You doubled your money!"); }
-            else { game.susPoints = 0; game.totalLosses++; playSound('lose'); alert("❌ CODEROT STRUCK! You lost your entire bank account!"); }
+            if (Math.random() < 0.75) {
+                game.susPoints = 0;
+                game.totalLosses++;
+                playSound('lose');
+                showSitePopup("BANKRUPTCY! 75% odds and you still clicked. Absolute financial genius.", { type: 'error' });
+            } else {
+                game.susPoints *= 2;
+                playSound('win');
+                showSitePopup("25% miracle! You doubled your money. Don't get used to it.", { type: 'success' });
+            }
+            saveGame();
             updateUI();
         }
 
 
         function prestige() {
-            if (game.susPoints >= 100000) {
-                let gain = Math.floor(Math.log10(game.susPoints) - 4); if (gain < 1) gain = 1;
+            const requirement = getPrestigeRequirement();
+            if (game.susPoints >= requirement) {
+                let gain = Math.floor(Math.log10(game.susPoints / requirement)) + 1;
                 game.prestigeMultiplier += gain; game.baseWinPrice = Math.ceil(game.baseWinPrice * 1.025); game.winPrice = game.baseWinPrice;
-                game.susPoints = 0; game.basePointsPerClick = 1; game.baseAutoSusPerSecond = 0; game.costs.disguise = 15; game.costs.vent = 100;
-                playSound('prestige'); alert(`🧬 ASCENSION ATTAINED! Income is now ${game.prestigeMultiplier}x!`); updateUI();
+                game.susPoints = 0; game.basePointsPerClick = 1; game.baseAutoSusPerSecond = 0; game.costs.disguise = 50; game.costs.vent = 300;
+                playSound('prestige'); showSitePopup(`ASCENSION ATTAINED! Effective income multiplier is now ${formatCompactNumber(getEffectivePrestigeMultiplier(), 2)}x.`, { type: 'success', theme: 'earth' }); updateUI();
             }
         }
 
@@ -613,15 +781,25 @@
             const now = Date.now();
             const elapsedSeconds = Math.max(0, (now - lastPassiveUpdate) / 1000);
             lastPassiveUpdate = now;
-            const sps = getSPS();
+            const sps = getGrossSPS();
             if (sps > 0) game.susPoints += sps * elapsedSeconds;
+            MARS_BUSINESS_TYPES.forEach(business => {
+                game.marsInventory[business.id] = (Number(game.marsInventory[business.id]) || 0) + marsProductionRate(business) * elapsedSeconds;
+            });
             updateUI();
         }
-        setInterval(runPassiveIncome, 50);
+        setInterval(runPassiveIncome, 250);
         setInterval(() => { saveGame(); }, 10000);
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) runPassiveIncome();
         });
+        document.addEventListener('keydown', (event) => {
+            if (event.target === document.getElementById('main-clicker') &&
+                event.key === ' ' && event.repeat) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
         const slangEncounters = [
             { text: "🚨 A WILD IMPOSTOR CHALLENGES YOU TO A SKIBIDI COIN FLIP! 🚨", winMsg: "💰 CHIPPED EM! You clutched the coin flip!", loseMsg: "🤡 SKILL ISSUE! He default danced and took your cash!" },
             { text: "📦 AN ULTRA RARE SUSSY SUPPLY DROP FELL IN THE VENT! 📦", winMsg: "🔥 WE ARE SO BACK! Pulled a Golden Skull Trooper!", loseMsg: "💀 CHALKED! Just a blue spray canister." },
@@ -633,7 +811,9 @@
             { text: "🕵️ A SKIBIDI DETECTIVE ACCUSES YOU OF BEING SUS! 🕵️", winMsg: "🕵️‍♂️ CLEARED! You proved your innocence and got their loot!", loseMsg: "🔍 FOUND GUILTY! The detective took your cash!" },
             { text: "🎨 A BRAINROT ARTIST PAINTS A SUSSY MASTERPIECE! 🎨", winMsg: "🖌️ MASTERPIECE! You sold the painting and got their loot!", loseMsg: "🎨 RUINED! The painting was a flop and they took your cash!" },
             { text: "🏰 A CODEROT KNIGHT CHALLENGES YOU TO A DUEL! 🏰", winMsg: "⚔️ VICTORY! You won the duel and got their loot!", loseMsg: "🛡️ DEFEATED! The knight bested you and took your cash!" },
-        ];
+            { text: "🚀 A SKIBIDI ASTRONAUT OFFERS YOU A SPACE RACE! 🚀", winMsg: "🌌 WINNER! You won the race and got their loot!", loseMsg: "🪐 CRASHED! The astronaut beat you and took your cash!" },
+            { text: "🎤 A BRAINROT SINGER CHALLENGES YOU TO A RAP BATTLE! 🎤", winMsg: "🎶 FIRE! You won the battle and got their loot!", loseMsg: "🎵 FLOP! The singer outperformed you and took your cash!" },
+        ];       
 
         function getEncounterProgress() {
             const balance = Math.max(500, game.susPoints);
@@ -647,8 +827,7 @@
         }
 
         function getEncounterWinChance() {
-            const marsBonus = game.currentWorld === 'mars' ? 0.05 : 0;
-            return Math.min(0.60, 0.35 + getEncounterProgress() * 0.20 + marsBonus);
+            return 0.25;
         }
 
         function getEncounterWagerRate() {
@@ -666,11 +845,21 @@
                 const winChance = getEncounterWinChance();
                 const wager = Math.floor(game.susPoints * wagerRate);
                 const encounter = slangEncounters[Math.floor(Math.random() * slangEncounters.length)];
-                if (confirm(`${encounter.text}\n\nSpawn chance: ${Math.round(frequencyChance * 100)}% every 15 seconds.\nWin chance: ${Math.round(winChance * 100)}%.\nWager ${Math.round(wagerRate * 100)}% ($${wager.toLocaleString()})?`)) {
-                    if (Math.random() < winChance) { game.susPoints += wager; playSound('win'); alert(encounter.winMsg); }
-                    else { game.susPoints -= wager; if(game.susPoints <= 0) game.totalLosses++; playSound('lose'); alert(encounter.loseMsg); }
+                showSiteConfirm(`${encounter.text}\n\n75% chance of instant bankruptcy; 25% chance to win ${Math.round(wagerRate * 100)}% of your wallet ($${formatCompactNumber(wager)}). Take the risk?`, { confirmText: 'Take encounter', cancelText: 'Run' }).then((accepted) => {
+                    if (!accepted) return;
+                    if (Math.random() < winChance) {
+                        game.susPoints += wager;
+                        playSound('win');
+                        showSitePopup(`${encounter.winMsg} Try not to spend it all in one vent.`, { type: 'success' });
+                    } else {
+                        game.susPoints = 0;
+                        game.totalLosses++;
+                        playSound('lose');
+                        showSitePopup(`${encounter.loseMsg} You just speedran bankruptcy.`, { type: 'error' });
+                    }
+                    saveGame();
                     updateUI();
-                }
+                });
             }
         }, 15000);
 
@@ -678,16 +867,23 @@
             checkWorldUnlock();
             document.getElementById('sus-points').innerText = formatCompactNumber(game.susPoints);
             document.getElementById('sus-points').title = Math.floor(game.susPoints).toLocaleString();
-            document.getElementById('sps-display').innerText = formatCompactNumber(getSPS());
+            const spsDisplay = document.getElementById('sps-display');
+            const walletSps = getSPS();
+            spsDisplay.innerText = formatSPS(walletSps);
+            spsDisplay.title = `${formatSPS(walletSps)} SUS/s credited to your wallet`;
             document.getElementById('click-power-display').innerText = formatCompactNumber(getClickPower());
-            document.getElementById('prestige-display').innerText = game.prestigeMultiplier;
-            document.getElementById('aura-bonus-display').innerText = getAuraBonus();
+            document.getElementById('prestige-display').innerText = formatCompactNumber(getEffectivePrestigeMultiplier(), 2);
             document.getElementById('stat-losses').innerText = game.totalLosses;
+            const boostButton = document.getElementById('income-boost-btn');
+            boostButton.textContent = Date.now() < temporaryIncomeBoostUntil
+                ? `REAL BOOST ACTIVE · ${Math.ceil((temporaryIncomeBoostUntil - Date.now()) / 1000)}s`
+                : 'CLAIM 2× INCOME BOOST';
             document.getElementById('cost-disguise').innerText = formatCompactNumber(game.costs.disguise);
             document.getElementById('cost-vent').innerText = formatCompactNumber(game.costs.vent);
             document.getElementById('btn-disguise').disabled = (game.susPoints < game.costs.disguise);
             document.getElementById('btn-vent').disabled = (game.susPoints < game.costs.vent);
             document.getElementById('btn-gamble').disabled = (game.susPoints <= 0);
+            updateTaxUI();
 
             const marsUnlocked = Boolean(game.marsUnlocked);
             const currentWorld = marsUnlocked && game.currentWorld === 'mars' ? 'mars' : 'earth';
@@ -701,9 +897,9 @@
             document.getElementById('earth-world').hidden = currentWorld !== 'earth';
             document.getElementById('mars-world').hidden = currentWorld !== 'mars';
             document.body.classList.toggle('mars-world-active', currentWorld === 'mars');
-            document.getElementById('world-one-amount').innerText = `${Math.floor(Math.min(game.susPoints, EARTH_GOAL)).toLocaleString()} / 1B SUS`;
+            document.getElementById('world-one-amount').innerText = `${formatCompactNumber(Math.min(game.susPoints, EARTH_GOAL), 0)} / ${formatCompactNumber(EARTH_GOAL, 0)} SUS`;
             document.getElementById('world-one-progress').style.width = `${Math.min(100, game.susPoints / EARTH_GOAL * 100)}%`;
-            document.getElementById('mars-world-amount').innerText = `${Math.floor(Math.min(game.susPoints, MARS_GOAL)).toLocaleString()} / 1T SUS`;
+            document.getElementById('mars-world-amount').innerText = `${formatCompactNumber(Math.min(game.susPoints, MARS_GOAL))} / ${formatCompactNumber(MARS_GOAL)} SUS`;
             document.getElementById('mars-world-progress').style.width = `${Math.min(100, game.susPoints / MARS_GOAL * 100)}%`;
             document.getElementById('mars-world-status').innerText = game.marsWon
                 ? 'MARS CONQUERED. The red planet belongs to the Sussy Empire.'
@@ -714,35 +910,20 @@
             voidLink.setAttribute('aria-disabled', String(!game.voidUnlocked));
             voidLink.title = game.voidUnlocked ? 'Travel to Void 3002' : 'Conquer Mars to unlock Void';
             voidLink.onclick = game.voidUnlocked ? null : (event) => event.preventDefault();
+            const navVoidLink = document.getElementById('index-void-link');
+            navVoidLink.setAttribute('aria-disabled', String(!game.voidUnlocked));
+            navVoidLink.title = game.voidUnlocked ? 'Travel to Void 3002' : 'Conquer Mars to unlock Void';
+            navVoidLink.onclick = game.voidUnlocked ? null : (event) => event.preventDefault();
+            const suslandLink = document.getElementById('susland-link');
+            suslandLink.innerText = '🌿 SUSLAND';
+            const navSuslandLink = document.getElementById('index-susland-link');
+            navSuslandLink.innerText = '🌿 Susland';
             
-            let b1 = document.getElementById('badge-1');
-            if(game.totalLosses >= 1) { b1.innerText = "[X] CODEROT CASUAL (+10%)"; b1.style.color = "#00ff66"; }
-            let b2 = document.getElementById('badge-2');
-            if(game.totalLosses >= 5) { b2.innerText = "[X] SKIBIDI DEGEN (+25%)"; b2.style.color = "#00ff66"; }
-            let b3 = document.getElementById('badge-3');
-            if(game.totalLosses >= 10) { b3.innerText = "[X] ULTRA BRAINROT (+50%)"; b3.style.color = "#00ff66"; }
-            let b4 = document.getElementById('badge-4');
-            if(game.totalLosses >= 20) { b4.innerText = "[X] SUPREME SUSSY (+100%)"; b4.style.color = "#00ff66"; }
-            let b5 = document.getElementById('badge-5');
-            if(game.totalLosses >= 50) { b5.innerText = "[X] LEGENDARY IMPOSTOR (+200%)"; b5.style.color = "#00ff66"; }
-            let b6 = document.getElementById('badge-6');
-            if(game.totalLosses >= 100) { b6.innerText = "[X] GOD OF SUSSY (+500%)"; b6.style.color = "#00ff66"; }
-            let b7 = document.getElementById('badge-7');
-            if(game.totalLosses >= 200) { b7.innerText = "[X] ULTIMATE BRAINROT (+1000%)"; b7.style.color = "#00ff66"; }
-            let b8 = document.getElementById('badge-8');
-            if(game.totalLosses >= 500) { b8.innerText = "[X] SUPREME SKIBIDI (+2000%)"; b8.style.color = "#00ff66"; }
-            let b9 = document.getElementById('badge-9');
-            if(game.totalLosses >= 1000) { b9.innerText = "[X] COSMIC IMPOSTOR (+5000%)"; b9.style.color = "#00ff66"; }
-            let b10 = document.getElementById('badge-10');
-            if(game.totalLosses >= 2000) { b10.innerText = "[X] TRANSCENDENT SUSSY (+10000%)"; b10.style.color = "#00ff66"; }
-            let b11 = document.getElementById('badge-11');
-            if(game.totalLosses >= 5000) { b11.innerText = "[X] ULTIMATE BRAINROT (+20000%)"; b11.style.color = "#00ff66"; }
-            let b12 = document.getElementById('badge-12');
-            if(game.totalLosses >= 10000) { b12.innerText = "[X] LORD OF ALL SUSSY (+50000%)"; b12.style.color = "#00ff66"; }
-            
-            if (game.susPoints >= 100000) {
-                let pending = Math.floor(Math.log10(game.susPoints) - 4);
-                document.getElementById('pending-prestige').innerText = pending < 1 ? 1 : pending;
+            const prestigeRequirement = getPrestigeRequirement();
+            document.getElementById('prestige-requirement').innerText = `$${formatCompactNumber(prestigeRequirement)}`;
+            if (game.susPoints >= prestigeRequirement) {
+                let pending = Math.floor(Math.log10(game.susPoints / prestigeRequirement)) + 1;
+                document.getElementById('pending-prestige').innerText = pending;
                 document.getElementById('btn-prestige').disabled = false;
             } else {
                 document.getElementById('pending-prestige').innerText = "0";
@@ -763,8 +944,7 @@
         const RELIC_POOL = [
   { id: 'mewing', name: '🤫 Mewing Streak', desc: '2x Click Power, 0.5x SPS' },
   { id: 'insider', name: '📈 Pelosi Insider', desc: '+25% Stock Sell Value in SSX' },
-  { id: 'luck', name: '🍀 Rigged RNG', desc: '1.5x Payout on Casino Wins' },
-  { id: 'diamond', name: '💎 Diamond Hands', desc: 'Keep 10% cash on Double-or-Coderot loss' }
+          { id: 'luck', name: '🍀 Rigged RNG', desc: '1.5x Payout on Casino Wins' }
 ];
 
 function toggleRelic(id) {
@@ -774,7 +954,7 @@ function toggleRelic(id) {
   } else if (game.equippedRelics.length < 2) {
     game.equippedRelics.push(id);
   } else {
-    alert("Max 2 Relics equipped! Unequip one first.");
+    showSitePopup("Max 2 Relics equipped! Unequip one first.", { type: 'warning', theme: game.currentWorld === 'mars' ? 'mars' : 'earth' });
   }
   saveSharedGame();
   if (typeof updateUI === 'function') updateUI();
@@ -811,6 +991,7 @@ function getServerGridSPS() {
             saveGame();
         });
 
+        ensureMarsSaveState();
         buildMarsBusinesses();
         loadGame();
         updateUI();

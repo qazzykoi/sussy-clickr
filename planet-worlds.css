@@ -9,6 +9,9 @@ a { color: inherit; text-decoration: none; }
 .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border: 2px solid var(--red); border-radius: 9px; background: #24151a; color: var(--accent); font-size: 19px; text-shadow: 0 0 10px #00ff66aa; box-shadow: 0 3px 0 #080808, 0 0 16px #00ff6655; }
 .nav-link { padding: 9px 12px; border: 1px solid #51434a; border-radius: 7px; background: #201b20; color: #eee; font-size: 12px; font-weight: 800; transition: background .15s, border-color .15s, transform .15s; }
 .nav-link:hover { border-color: var(--red); background: #382027; box-shadow: 0 0 14px #ff333355; transform: translateY(-1px); }
+.site-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 14px 0 2px; }
+.site-nav a { padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: #111116; color: #c9c4cb; font-size: 10px; font-weight: 800; transition: border-color .16s ease,background .16s ease,color .16s ease; }
+.site-nav a:hover,.site-nav a[aria-current="page"] { border-color: var(--red); background: #24161a; color: #fff; }
 .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 33px 0 22px; }
 .eyebrow { margin: 0 0 7px; color: var(--gold); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 h1, h2, h3 { font-family: Impact, "Arial Black", sans-serif; font-weight: 900; letter-spacing: .02em; text-shadow: 2px 2px 0 #111; }

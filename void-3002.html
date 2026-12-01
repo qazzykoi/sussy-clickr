@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171d11">
-  <title>Void 3002 · Sussy World</title>
+  <title>SUSSY CLICKR: Void 3002</title>
   <link rel="stylesheet" href="planet-worlds.css">
   <style>
     #planet-content { margin-top: 24px; }
@@ -39,22 +39,304 @@
     #planet-content .panel { max-width: 900px; }
     #planet-content .panel h2 { font-size: 18px; }
     #planet-content .list { max-width: 900px; }
+    .mine-scene {
+      position: relative;
+      height: clamp(200px, 34vw, 270px);
+      margin: 14px 0 18px;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid #554b3b;
+      background:
+        radial-gradient(ellipse at 50% 56%, #f8ad4c33 0, transparent 34%),
+        radial-gradient(ellipse at 50% 100%, #382a20 0, transparent 65%),
+        repeating-linear-gradient(168deg, transparent 0 27px, #2d2b2928 28px 31px, transparent 32px 54px),
+        linear-gradient(180deg, #171b1b, #29251f 58%, #171512);
+      box-shadow: inset 0 0 55px #000d, 0 8px 18px #0007;
+    }
+    .mine-scene::before,
+    .mine-scene::after {
+      position: absolute;
+      z-index: 1;
+      content: "";
+      pointer-events: none;
+    }
+    .mine-scene::before {
+      inset: 0;
+      background: linear-gradient(90deg, #090a0bd9, transparent 24% 76%, #090a0bd9), linear-gradient(0deg, #080909b8, transparent 34%);
+    }
+    .mine-scene::after {
+      left: 50%;
+      bottom: 0;
+      width: 44%;
+      height: 46%;
+      background: repeating-linear-gradient(90deg, transparent 0 34px, #918477 35px 39px, transparent 40px 68px);
+      opacity: .46;
+      transform: perspective(90px) rotateX(28deg) translateX(-50%);
+      transform-origin: bottom;
+    }
+    .mine-tunnel {
+      position: absolute;
+      top: -25%;
+      left: 50%;
+      width: 58%;
+      height: 112%;
+      border: 20px solid #544537;
+      border-bottom: 0;
+      border-radius: 50% 50% 8% 8% / 34% 34% 5% 5%;
+      background: radial-gradient(ellipse at 50% 68%, #321f16 0 20%, #171514 62%);
+      box-shadow: inset 0 10px 24px #000b, 0 0 0 5px #1c1915, 0 0 24px #000c;
+      transform: translateX(-50%);
+    }
+    .mine-frame {
+      position: absolute;
+      z-index: 2;
+      top: 9%;
+      left: 50%;
+      width: 63%;
+      height: 93%;
+      border: 9px solid #76583a;
+      border-bottom: 0;
+      border-radius: 50% 50% 0 0 / 28% 28% 0 0;
+      box-shadow: inset 0 0 0 2px #b08a5b66, 0 0 0 2px #211a13;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .mine-frame::before,
+    .mine-frame::after {
+      position: absolute;
+      top: 28%;
+      width: 10px;
+      height: 80%;
+      background: linear-gradient(90deg, #443020, #9a754d 45%, #503926);
+      box-shadow: 2px 0 #17130f, 0 0 8px #000;
+      content: "";
+    }
+    .mine-frame::before { left: -8px; }
+    .mine-frame::after { right: -8px; }
+    .mine-frame-back { top: 1%; width: 49%; height: 80%; border-width: 6px; opacity: .55; }
+    .mine-frame-front { top: 24%; }
+    .mine-lantern {
+      position: absolute;
+      z-index: 1;
+      top: 27%;
+      width: 12px;
+      height: 20px;
+      border: 2px solid #987b4d;
+      border-radius: 3px;
+      background: #ffba55;
+      box-shadow: 0 0 10px 5px #ffae474d, 0 0 34px 14px #ffb34b26;
+      animation: mine-lamp 3s ease-in-out infinite;
+    }
+    .mine-lantern-left { left: 23%; }
+    .mine-lantern-right { right: 23%; animation-delay: -1.4s; }
+    .mine-track {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 12%;
+      left: 0;
+      height: 13px;
+      border-top: 3px solid #918477;
+      border-bottom: 3px solid #918477;
+      background: repeating-linear-gradient(90deg, transparent 0 23px, #594c3e 24px 29px);
+      transform: perspective(80px) rotateX(22deg);
+    }
+    .mine-cart {
+      position: absolute;
+      z-index: 4;
+      bottom: 19%;
+      left: 50%;
+      width: 105px;
+      height: 44px;
+      border: 5px solid #65513d;
+      border-top: 0;
+      border-radius: 2px 2px 12px 12px;
+      background: linear-gradient(180deg, #44382c, #191715);
+      box-shadow: 0 4px 0 #0c0c0c, 0 0 8px #000;
+      transform: translateX(-50%);
+    }
+    .mine-cart::before {
+      position: absolute;
+      top: -23px;
+      left: 8px;
+      width: 78px;
+      height: 30px;
+      background: #50483d;
+      clip-path: polygon(0 100%, 12% 26%, 33% 48%, 52% 0, 68% 42%, 84% 14%, 100% 100%);
+      content: "";
+    }
+    .mine-cart::after {
+      position: absolute;
+      bottom: -13px;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      border: 3px solid #969084;
+      border-radius: 50%;
+      background: #171615;
+      box-shadow: 61px 0 0 -3px #171615, 61px 0 0 0 #969084;
+      content: "";
+    }
+    .mine-cart i {
+      position: absolute;
+      z-index: 1;
+      top: -22px;
+      left: 19px;
+      width: 13px;
+      height: 21px;
+      background: #4fc4ff;
+      clip-path: polygon(50% 0, 100% 45%, 60% 100%, 0 58%);
+      filter: drop-shadow(0 0 5px #45c8ff);
+    }
+    .mine-cart i:nth-child(2) { top: -15px; left: 39px; height: 16px; background: #ff78ad; }
+    .mine-cart i:nth-child(3) { top: -23px; left: 55px; background: #a4ffbf; }
+    .mine-cart i:nth-child(4) { top: -12px; left: 69px; height: 13px; background: #fff1a1; }
+    .mine-sign,
+    .mine-depth { position: absolute; z-index: 5; top: 12px; padding: 5px 7px; border: 1px solid #6f5a3f; background: #11110fee; color: #ffd38a; font: 800 9px ui-monospace, monospace; letter-spacing: .08em; }
+    .mine-sign { left: 10px; }
+    .mine-sign span { display: block; margin-top: 3px; color: #b6a58b; font-size: 7px; }
+    .mine-depth { top: auto; right: 10px; bottom: 10px; color: #a7aaa6; font-size: 8px; }
+    .mine-crystal { position: absolute; z-index: 1; bottom: 24%; width: 14px; height: 26px; background: #51c7ff; clip-path: polygon(50% 0, 100% 35%, 63% 100%, 15% 75%, 0 32%); filter: drop-shadow(0 0 6px currentColor); }
+    .mine-crystal-blue { left: 18%; color: #4fc4ff; }
+    .mine-crystal-pink { right: 18%; bottom: 30%; color: #ff6ba8; background: #ff6ba8; transform: scale(.8); }
+    .mine-crystal-white { right: 25%; bottom: 19%; color: #e5f5ff; background: #e5f5ff; transform: scale(.55); }
+    @keyframes mine-lamp { 0%, 100% { opacity: .85; } 50% { opacity: 1; box-shadow: 0 0 14px 7px #ffae475c, 0 0 42px 18px #ffb34b33; } }
+    .mining-workshop { width: min(100%, 680px); max-width: 680px !important; margin-inline: auto; padding: clamp(12px, 2.5vw, 24px); }
+    .mining-workshop > .section-heading { margin-top: 0; }
+    .mine-scene {
+      width: min(100%, 600px);
+      height: auto;
+      min-height: 490px;
+      max-height: 700px;
+      aspect-ratio: .86;
+      margin: 12px auto 0;
+      border: 1px solid #625344;
+      background: #080a0b;
+      box-shadow: inset 0 0 70px #000, 0 12px 35px #000a;
+      isolation: isolate;
+    }
+    .mine-scene::before,
+    .mine-scene::after { display: none; content: none; }
+    .mine-world { display: block; width: 100%; height: 100%; }
+    .mine-timber { filter: drop-shadow(4px 5px 2px #080808); }
+    .mine-lanterns { transform-origin: center; animation: mine-lantern-flicker 2.7s ease-in-out infinite; }
+    .mine-crystals { animation: mine-crystal-pulse 2.4s ease-in-out infinite; }
+    .mine-cart {
+      position: static;
+      z-index: auto;
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      transform: none;
+      animation: mine-cart-haul 13s ease-in-out infinite;
+    }
+    .mine-cart::before,
+    .mine-cart::after { display: none; content: none; }
+    .mine-drill-arm { transform-box: fill-box; transform-origin: 0 50%; }
+    .has-excavators .mine-drill-arm { animation: mine-drill 1.15s ease-in-out infinite alternate; }
+    .mine-chip-sparks { opacity: 0; }
+    .has-excavators .mine-chip-sparks { opacity: .8; animation: mine-sparks 1.2s ease-out infinite; }
+    .mine-dust { animation: mine-dust-float 5s ease-in-out infinite; }
+    .dust-two { animation-delay: -1.7s; }
+    .dust-three { animation-delay: -3.2s; }
+    .mine-hit-flash { opacity: 0; pointer-events: none; }
+    .is-mining .mine-hit-flash { animation: mine-hit 650ms ease-out; }
+    .is-mining .mine-crystals { animation: mine-hit-crystals 650ms ease-out; }
+    .mine-readout {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      left: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .mine-readout > div {
+      min-width: 100px;
+      padding: 8px 11px;
+      border: 1px solid #77664d99;
+      background: #090b0de0;
+      box-shadow: 0 4px 12px #0008;
+    }
+    .mine-readout small,
+    .mine-readout strong { display: block; }
+    .mine-readout small { color: #c1a77b; font: 800 9px ui-monospace, monospace; letter-spacing: .1em; }
+    .mine-readout strong { margin-top: 4px; color: #fff3d4; font-size: 13px; }
+    .mine-button {
+      position: absolute;
+      bottom: 54px;
+      left: 50%;
+      min-height: 48px;
+      border-color: var(--seam-color);
+      background: #111812ed;
+      box-shadow: 0 0 22px color-mix(in srgb, var(--seam-color), transparent 58%);
+      transform: translateX(-50%);
+    }
+    .mine-button:hover:not(:disabled) { border-color: var(--seam-color); background: #24352b; color: #fff; transform: translate(-50%, -2px); }
+    .mine-live-status {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      left: 14px;
+      margin: 0 !important;
+      color: #ead9b9 !important;
+      font: 10px ui-monospace, monospace !important;
+      text-align: center;
+      text-shadow: 0 1px 4px #000;
+      pointer-events: none;
+    }
+    .mine-control-deck {
+      display: grid;
+      grid-template-columns: minmax(180px, .75fr) minmax(0, 1fr);
+      gap: 10px 18px;
+      align-items: end;
+      padding: 14px;
+      border: 1px solid #38333b;
+      border-top: 0;
+      background: #101114;
+    }
+    .mine-control-deck .select { margin-top: 0; }
+    .mine-control-stats { display: grid; gap: 7px; color: var(--muted); font-size: 11px; }
+    .mine-control-stats span { display: flex; justify-content: space-between; gap: 10px; }
+    .mine-control-stats strong { color: #f0dfc0; text-align: right; }
+    .mine-control-deck > .button-row { grid-column: 1 / -1; margin: 0; }
+    @keyframes mine-lantern-flicker { 0%, 100% { opacity: .86; } 47% { opacity: 1; } 51% { opacity: .76; } 55% { opacity: 1; } }
+    @keyframes mine-crystal-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+    @keyframes mine-cart-haul { 0%, 10%, 90%, 100% { translate: 0 0; } 50% { translate: 55px 0; } }
+    @keyframes mine-drill { from { rotate: -5deg; } to { rotate: 5deg; } }
+    @keyframes mine-sparks { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    @keyframes mine-dust-float { 0%, 100% { translate: 0 0; opacity: .25; } 50% { translate: 10px -16px; opacity: .8; } }
+    @keyframes mine-hit { 0% { opacity: .5; } 100% { opacity: 0; } }
+    @keyframes mine-hit-crystals { 0%, 100% { scale: 1; } 45% { scale: 1.22; } }
     .coin-terminal,
     .bank-workbench,
     .company-workspace { max-width: 900px; }
     .coin-terminal { overflow: hidden; }
     .coin-topline { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
-    .coin-price { color: var(--accent); font-family: ui-monospace, "Cascadia Code", monospace; font-size: clamp(28px, 6vw, 52px); font-weight: 900; text-shadow: 0 0 18px #00ff6677; }
+    .coin-price { color: var(--accent); font-family: ui-monospace, "Cascadia Code", monospace; font-size: clamp(28px, 6px, 52px); font-weight: 900; text-shadow: 0 0 18px #00ff6677; }
     .coin-change { color: var(--gold); font-size: 12px; text-align: right; }
     .coin-chart { position: relative; height: 250px; margin: 18px 0; border: 1px solid #38333b; background-color: #0b0e10; background-image: linear-gradient(#26302c66 1px, transparent 1px), linear-gradient(90deg, #26302c66 1px, transparent 1px); background-size: 100% 25%, 10% 100%; }
     .coin-chart svg { width: 100%; height: 100%; overflow: visible; }
     .coin-chart polyline { fill: none; stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 6px #00ff66aa); }
     .coin-chart .chart-fill { fill: url(#coinGlow); opacity: .32; }
     .coin-axis { position: absolute; right: 8px; bottom: 7px; color: #7d8982; font-family: ui-monospace, monospace; font-size: 9px; }
-    .market-tape { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden; margin-bottom: 14px; border: 1px solid #38333b; background: #38333b; }
+    .market-tape { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; overflow: hidden; margin-bottom: 14px; border: 1px solid #38333b; background: #38333b; }
     .market-tape div { padding: 10px; background: #15151c; }
     .market-tape small { display: block; color: var(--muted); font-size: 9px; }
     .market-tape strong { color: #fff; font-size: 13px; }
+    .coin-order { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 1.6fr) auto; gap: 8px; align-items: end; margin: 15px 0; }
+    .coin-order label { color: var(--muted); font-size: 11px; }
+    .coin-order input { min-width: 0; padding: 9px; border: 1px solid #51464c; border-radius: 6px; background: #0b0e10; color: #fff; }
+    .coin-order > span { color: var(--muted); font-size: 10px; }
+    .coin-order .button-row { grid-column: 1 / -1; margin: 0; }
+    .coin-order .trade-message { grid-column: 1 / -1; min-height: 16px; margin: 0; font-size: 10px; }
+    .coin-order .trade-message.success { color: var(--accent); }
+    .coin-order .trade-message.error, .rug-warning { color: #ff9aa6; }
+    .rug-warning { padding: 9px 10px; border-left: 2px solid #ff444f; background: #ff444f10; font-size: 11px; }
     .bank-workbench { position: relative; }
     .bank-node-map { position: relative; min-height: 390px; margin: 16px 0; overflow: hidden; border: 1px solid #38333b; background: radial-gradient(circle at 50% 50%, #16302a 0, #0b0e10 58%); touch-action: none; }
     .bank-node-map::before { position: absolute; inset: 8%; border: 1px dashed #4d655a88; border-radius: 50%; content: ""; }
@@ -62,9 +344,11 @@
     .bank-wires line { stroke: #00ff6688; stroke-width: .5; stroke-dasharray: 2 2; }
     .bank-node { position: absolute; z-index: 2; width: 112px; min-height: 66px; padding: 8px; border: 1px solid #00ff66aa; border-radius: 8px; background: #151d19; color: #fff; box-shadow: 0 0 18px #00ff6633; cursor: grab; transform: translate(-50%, -50%); user-select: none; }
     .bank-node:active { cursor: grabbing; }
+    .bank-node.standby { border-style: dashed; border-color: #69716d77; background: #15191aaa; box-shadow: none; opacity: .52; }
     .bank-node strong { display: block; color: var(--accent); font-size: 11px; }
     .bank-node small { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; }
-    .usage-ring { display: grid; width: 92px; aspect-ratio: 1; place-items: center; border: 8px solid #18231d; border-top-color: var(--accent); border-right-color: var(--accent); border-radius: 50%; color: #fff; box-shadow: 0 0 20px #00ff6633; }
+    .usage-ring { display: grid; width: 92px; aspect-ratio: 1; place-items: center; padding: 8px; border-radius: 50%; background: conic-gradient(var(--accent) var(--usage, 0%), #18231d 0); color: #fff; box-shadow: 0 0 20px #00ff6633; }
+    .usage-ring > div { display: grid; width: 100%; height: 100%; align-content: center; border-radius: 50%; background: #15151c; }
     .usage-ring strong { display: block; font-size: 20px; text-align: center; }
     .usage-ring small { display: block; color: var(--muted); font-size: 8px; }
     .bank-dashboard { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; }
@@ -88,13 +372,54 @@
     .company-metrics div { padding: 9px; border: 1px solid #38333b; background: #0b0d0f; }
     .company-metrics small { display: block; color: var(--muted); font-size: 8px; }
     .company-metrics strong { color: #fff; font-size: 12px; }
+    .coin-chart-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+    .coin-chart-tools div { display: flex; gap: 5px; }
+    .coin-chart-tools button { min-width: 32px; padding: 5px 8px; border: 1px solid #51464c; border-radius: 5px; background: #201b20; color: #fff; cursor: pointer; }
+    .coin-chart-tools button:disabled { opacity: .4; cursor: not-allowed; }
+    .market-catalyst { padding: 8px 10px; border-left: 2px solid var(--gold); background: #ffffff08; }
+    .market-catalyst strong { color: var(--gold); }
+    .bank-item-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 7px; }
+    .bank-shop-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px; border: 1px solid #38333b; background: #0b0d0f; }
+    .bank-shop-item strong, .bank-shop-item small { display: block; }
+    .bank-shop-item strong { font-size: 11px; }
+    .bank-shop-item small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .bank-shop-pages { align-items: center; justify-content: space-between; }
+    .bank-shop-pages span { color: var(--muted); font-size: 10px; text-align: center; }
+    .company-log { min-height: 34px; padding: 8px; border-left: 2px solid var(--gold); background: #ffffff08; }
+    .product-pipeline { margin: 14px 0; padding: 11px; border: 1px solid #49534a; border-radius: 7px; background: #0c1110; }
+    .product-pipeline > strong { color: var(--gold); font-size: 11px; }
+    .product-pipeline p { color: var(--muted); font-size: 10px; }
+    .product-brief { padding: 8px; border-left: 2px solid var(--gold); background: #ffffff08; }
+    .company-count { align-self: center; color: var(--muted); font-size: 10px; }
     @media (max-width: 680px) {
       .company-grid { grid-template-columns: 1fr; }
       .coin-chart { height: 210px; }
       .bank-node-map { min-height: 330px; }
       .bank-node { width: 96px; }
+      .mine-scene { min-height: 490px; max-height: 620px; }
+      .mine-readout { top: 8px; right: 8px; left: 8px; gap: 4px; }
+      .mine-readout > div { min-width: 0; padding: 6px; }
+      .mine-readout small { font-size: 7px; }
+      .mine-readout strong { font-size: 10px; }
+      .mine-button { bottom: 48px; }
+      .mine-live-status { right: 7px; bottom: 8px; left: 7px; font-size: 8px !important; }
+      .mine-control-deck { grid-template-columns: 1fr; }
+      .mine-control-deck > .button-row { grid-column: auto; }
       .coin-topline { grid-template-columns: 1fr; }
       .coin-change { text-align: left; }
+      .bank-shop-item { grid-template-columns: 1fr; }
+      .bank-shop-pages span { flex: 1 1 100%; order: -1; }
+      .coin-order { grid-template-columns: 1fr; }
+      .coin-order .button-row, .coin-order .trade-message { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mine-lantern,
+      .mine-lanterns,
+      .mine-crystals,
+      .mine-cart,
+      .mine-drill-arm,
+      .mine-chip-sparks,
+      .mine-dust { animation: none !important; }
     }
     @media (max-width: 680px) {
       .void-tabs { justify-content: flex-start; }
@@ -108,6 +433,12 @@
       <a class="brand" href="index.html"><span class="brand-mark">ඞ</span><span>SUSSY WORLD · PLANET SYSTEMS</span></a>
       <a class="nav-link" href="index.html">← Clicker hub</a>
     </header>
+    <nav class="site-nav" aria-label="Game navigation">
+      <a href="stocks.html">Markets</a>
+      <a href="casino.html">Casino</a>
+      <a href="team-manager.html">Team Manager</a>
+      <a href="susland.html">Susland Activities</a>
+    </nav>
     <main>
       <section class="hero">
         <div>

@@ -84,6 +84,21 @@
         .record-cell strong { display: block; color: var(--green); font-size: 20px; }
         .record-cell span { color: var(--muted); font-size: 10px; text-transform: uppercase; }
         .match-box { margin: 14px 0; padding: 15px; border: 1px solid #344155; border-radius: 10px; background: #0b1119; text-align: center; }
+        .match-arena { position:relative; display:grid; min-height:130px; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; overflow:hidden; margin-bottom:14px; padding:20px; border:1px solid #46624e; border-radius:9px; background:repeating-linear-gradient(90deg,#153c2c 0 42px,#194532 43px 46px); }
+        .match-arena::before { position:absolute; inset:12px 8%; border:1px solid #d5f1d322; border-radius:50%; content:""; }
+        .match-arena::after { position:absolute; top:50%; right:0; left:0; height:1px; background:#d5f1d333; content:""; }
+        .arena-team { position:relative; z-index:1; display:grid; min-height:50px; place-items:center; padding:8px; border:1px solid #ffffff55; border-radius:8px; background:#101a20d9; color:#f5f7ef; font-size:11px; font-weight:800; }
+        .arena-scoreboard { position:absolute; z-index:3; top:7px; left:50%; padding:3px 8px; border:1px solid #ffffff38; border-radius:999px; background:#0b1119dd; color:#f5c66b; font-size:9px; font-weight:850; transform:translateX(-50%); }
+        .arena-ball { position:relative; z-index:2; display:grid; width:42px; height:42px; place-items:center; border:2px solid #fff9; border-radius:50%; background:#db8746; box-shadow:0 0 18px #f5c66b88; font-size:21px; animation:match-play 2.4s ease-in-out infinite alternate; }
+        .match-arena[data-league="basketball"] .arena-ball { background:#dc8144; }
+        .match-arena[data-league="baseball"] .arena-ball { background:#f4eee0; }
+        .match-arena[data-league="hockey"] .arena-ball { background:#e9edf0; }
+        .match-arena[data-league="soccer"] .arena-ball { background:#e9edf0; }
+        .match-arena[data-league="sussy"] .arena-ball { background:#27d79a; }
+        .match-arena[data-outcome="win"] .arena-ball { box-shadow:0 0 24px #27d79aaa; }
+        .match-arena[data-outcome="loss"] .arena-ball { box-shadow:0 0 24px #fb647788; }
+        @keyframes match-play { to { transform:translateX(42px) rotate(150deg) scale(1.08); } }
+        @media (prefers-reduced-motion: reduce) { .arena-ball { animation:none; } }
         .match-box .score { margin: 8px 0; color: var(--gold); font-size: clamp(21px, 4vw, 30px); font-weight: 900; }
         .controls { display: flex; flex-wrap: wrap; gap: 8px; }
         .controls button { flex: 1 1 180px; }
@@ -99,6 +114,8 @@
         .trade-controls .field { margin: 0; }
         .tournament { margin: 16px 0; padding: 13px; border: 1px solid #67434b; border-radius: 10px; background: #1c1822; }
         .tournament h3 { margin: 0 0 6px; color: var(--gold); }
+        .sponsor-contract { margin: 14px 0; padding: 12px; border: 1px solid #42533f; border-radius: 9px; background: #151d19; color: #c8d1de; font-size: 12px; }
+        .sponsor-contract strong { color: var(--green); }
         .reward { color: var(--green); font-weight: 850; }
         .log { display: grid; gap: 6px; max-height: 180px; overflow: auto; margin: 12px 0 0; padding: 0; list-style: none; }
         .log li { padding: 7px 9px; border-radius: 7px; background: #0b1119; color: #c4cfdd; font-size: 12px; }
@@ -130,6 +147,8 @@
             <a href="stocks.html">Stonks</a>
             <a href="casino.html">Casino</a>
             <a href="team-manager.html" aria-current="page">Team Manager</a>
+            <a href="void-3002.html">Void 3002</a>
+            <a href="jupiter-2011.html">Jupiter Arcade</a>
         </nav>
         <div class="wallet">SHARED SUS <span id="wallet-balance">0</span></div>
     </header>
@@ -187,9 +206,9 @@
         const MANAGER_SAVE_KEY = 'sussy_team_manager_v1';
         const MANAGER_BACKUP_KEY = `${MANAGER_SAVE_KEY}_backup`;
         const MANAGER_SAVE_VERSION = 1;
-        const FRANCHISE_COST = 10000;
+        const FRANCHISE_COST = 50000;
         const FRANCHISE_SALE_VALUE = Math.floor(FRANCHISE_COST / 2);
-        const TRAINING_COST = 7500;
+        const TRAINING_COST = 25000;
         const SEASON_REWARD_SCALE_BALANCE = 10000000;
         const SEASON_REWARD_SCALE_POWER = 0.4;
         const SIMULATION_INTERVALS = {
@@ -210,6 +229,7 @@
         };
         const DEFAULT_SEASON_GAMES = 10;
         const CUSTOM_TEAM_OPTION = '__custom__';
+        const MATCH_MOTIFS = { football: '🏈', basketball: '🏀', baseball: '⚾', hockey: '🏒', soccer: '⚽', sussy: 'ඞ' };
         const TEAM_ATTRIBUTES = ['offense', 'defense', 'speed', 'teamwork'];
         const PLAYER_POSITIONS = {
             football: ['Quarterback', 'Running Back', 'Wide Receiver', 'Linebacker', 'Defensive Back'],
@@ -335,6 +355,11 @@
             return Object.values(career.franchises).some(franchise => franchise.leagueId === leagueId);
         }
 
+        function nextFranchiseCost() {
+            const ownedCount = Object.keys(career.franchises).length;
+            return Math.floor(FRANCHISE_COST * Math.pow(2, Math.max(0, ownedCount - 1)));
+        }
+
         function createRoster(teamId, strengths, teamIndex, leagueId) {
             const offsets = [-6, -3, 0, 3, 6];
             return PLAYER_POSITIONS[leagueId].map((position, slot) => ({
@@ -446,12 +471,14 @@
                     rank: null
                 }, 'managed-team', teams.length, true, managedRoster, league.id));
             }
+            const schedule = createLeagueSchedule(teams, league.id, priorOpponents);
             return {
                 teams,
-                schedule: createLeagueSchedule(teams, league.id, priorOpponents),
+                schedule,
                 week: 0,
                 phase: 'regular',
-                playoffs: null
+                playoffs: null,
+                sponsorship: { targetWins: Math.ceil(schedule.length * 0.6), regularSeasonWins: null, reward: 0, paid: false }
             };
         }
 
@@ -600,9 +627,9 @@
                 <div class="rating-row"><span>Offense ${strengths.offense}</span><span>Defense ${strengths.defense}</span></div>
                 <div class="rating-row"><span>Speed ${strengths.speed}</span><span>Teamwork ${strengths.teamwork}</span></div>`;
             const first = !career.firstFranchiseClaimed;
-            const price = first ? 0 : FRANCHISE_COST;
+            const price = first ? 0 : nextFranchiseCost();
             button.disabled = getSus() < price || (customMode && Boolean(customNameError(league, customName)));
-            button.textContent = first ? 'Claim first franchise · FREE' : `Buy franchise · ${FRANCHISE_COST.toLocaleString()} SUS`;
+            button.textContent = first ? 'Claim first franchise · FREE' : `Buy franchise · ${price.toLocaleString()} SUS`;
         }
 
         function updateAcquisitionOptions() {
@@ -673,20 +700,22 @@
         function sellFranchise(franchiseId) {
             const franchise = career.franchises[franchiseId];
             if (!franchise) return;
-            const saleConfirmed = window.confirm(
-                `Sell ${franchise.teamName} for ${FRANCHISE_SALE_VALUE.toLocaleString()} SUS? This permanently removes the franchise and its season history.`
-            );
-            if (!saleConfirmed) return;
+            showSiteConfirm(
+                `Sell ${franchise.teamName} for ${FRANCHISE_SALE_VALUE.toLocaleString()} SUS? This permanently removes the franchise and its season history.`,
+                { theme: 'team', confirmText: 'Sell franchise', cancelText: 'Keep franchise' }
+            ).then((saleConfirmed) => {
+                if (!saleConfirmed) return;
 
-            delete career.franchises[franchiseId];
-            saveSus(getSus() + FRANCHISE_SALE_VALUE);
-            if (selectedFranchiseId === franchiseId) {
-                selectedFranchiseId = Object.keys(career.franchises)[0] || null;
-                latestMatch = null;
-            }
-            saveCareer();
-            render();
-            setStatus(`${franchise.teamName} sold for ${FRANCHISE_SALE_VALUE.toLocaleString()} SUS.`);
+                delete career.franchises[franchiseId];
+                saveSus(getSus() + FRANCHISE_SALE_VALUE);
+                if (selectedFranchiseId === franchiseId) {
+                    selectedFranchiseId = Object.keys(career.franchises)[0] || null;
+                    latestMatch = null;
+                }
+                saveCareer();
+                render();
+                showSitePopup(`${franchise.teamName} sold for ${FRANCHISE_SALE_VALUE.toLocaleString()} SUS.`, { type: 'success', theme: 'team' });
+            });
         }
 
         function getStandings(franchise) {
@@ -776,6 +805,7 @@
         function beginPlayoffs(franchise) {
             const standings = getStandings(franchise);
             const playoffSeeds = standings.slice(0, 4);
+            seasonSponsorship(franchise.seasonData).regularSeasonWins = managedTeam(franchise).wins;
             franchise.seasonData.phase = 'playoffs';
             franchise.seasonData.playoffs = {
                 round: 'semifinals',
@@ -797,15 +827,30 @@
             return Math.floor(baseReward * rewardMultiplier);
         }
 
+        function seasonSponsorship(season) {
+            season.sponsorship ||= {
+                targetWins: Math.ceil((season.schedule?.length || DEFAULT_SEASON_GAMES) * 0.6),
+                regularSeasonWins: null,
+                reward: 0,
+                paid: false
+            };
+            return season.sponsorship;
+        }
+
         function finishSeason(franchise) {
             const playoffs = franchise.seasonData.playoffs;
             const managed = managedTeam(franchise);
             if (playoffs.rewardPaid) return;
             const reward = calculateSeasonReward(managed, playoffs.managedPlacement);
-            playoffs.reward = reward;
+            const sponsorship = seasonSponsorship(franchise.seasonData);
+            const sponsorWins = sponsorship.regularSeasonWins ?? managed.wins;
+            const sponsorReward = sponsorWins >= sponsorship.targetWins ? Math.floor(reward * 0.75) : 0;
+            sponsorship.reward = sponsorReward;
+            sponsorship.paid = true;
+            playoffs.reward = reward + sponsorReward;
             playoffs.rewardPaid = true;
             franchise.seasonData.phase = 'complete';
-            saveSus(getSus() + reward);
+            saveSus(getSus() + reward + sponsorReward);
         }
 
         function playNextMatch(automatic = false, franchise = getCurrentFranchise()) {
@@ -1087,6 +1132,7 @@
             empty.hidden = true;
             container.hidden = false;
             const season = franchise.seasonData;
+            const sponsorship = seasonSponsorship(season);
             const team = managedTeam(franchise);
             const schedule = season.schedule;
             const currentRound = schedule[season.week] || [];
@@ -1097,6 +1143,13 @@
             const phaseLabel = season.phase === 'regular' ? 'Regular season'
                 : season.phase === 'complete' ? 'Season complete'
                     : playoffsLabel(season.playoffs.round);
+            const arenaOpponent = latestMatch && !latestMatch.bye
+                ? latestMatch.opponent
+                : nextOpponent?.name || (season.phase === 'playoffs' ? 'Playoff field' : 'League field');
+            const arenaOutcome = latestMatch && !latestMatch.bye ? latestMatch.outcome : 'upcoming';
+            const arenaScore = latestMatch && !latestMatch.bye
+                ? `${latestMatch.ownScore} – ${latestMatch.opponentScore}`
+                : 'NEXT UP';
             let scoreMarkup;
             if (latestMatch) {
                 scoreMarkup = latestMatch.bye
@@ -1129,7 +1182,20 @@
                     <div class="record-cell"><strong>${team.played}/${schedule.length}</strong><span>Games</span></div>
                 </div>
                 <div class="rating-row"><span>Offense ${team.strengths.offense}</span><span>Defense ${team.strengths.defense}</span><span>Speed ${team.strengths.speed}</span><span>Teamwork ${team.strengths.teamwork}</span></div>
-                <div class="match-box">${scoreMarkup}</div>
+                <div class="match-box">
+                    <div class="match-arena" data-league="${escapeHtml(franchise.leagueId)}" data-outcome="${escapeHtml(arenaOutcome)}" aria-label="${escapeHtml(franchise.leagueName)} match scene">
+                        <span class="arena-scoreboard">${escapeHtml(arenaScore)}</span>
+                        <span class="arena-team">${escapeHtml(franchise.teamName)}</span>
+                        <span class="arena-ball" aria-hidden="true">${MATCH_MOTIFS[franchise.leagueId] || 'ඞ'}</span>
+                        <span class="arena-team">${escapeHtml(arenaOpponent)}</span>
+                    </div>
+                    ${scoreMarkup}
+                </div>
+                <aside class="sponsor-contract"><strong>SEASON SPONSOR</strong> · Win ${sponsorship.targetWins} regular-season games. Current record: ${sponsorship.regularSeasonWins ?? team.wins}/${sponsorship.targetWins} wins.
+                    ${season.phase === 'complete'
+                        ? sponsorship.reward > 0 ? ` Bonus paid: ${sponsorship.reward.toLocaleString()} SUS.` : ' Target missed; no sponsor bonus this season.'
+                        : ' Sponsor bonus pays automatically when the season ends.'}
+                </aside>
                 <div class="controls">
                     <button type="button" id="next-game">${nextAction}</button>
                     <button class="secondary" type="button" id="train-team" ${season.phase === 'complete' ? 'disabled' : ''}>Train weakest stat · ${TRAINING_COST.toLocaleString()} SUS</button>
@@ -1155,7 +1221,7 @@
         function render() {
             updateWallet();
             document.getElementById('simulation-speed').value = String(career.simulationSpeed);
-            document.getElementById('franchise-cost').textContent = FRANCHISE_COST.toLocaleString();
+            document.getElementById('franchise-cost').textContent = nextFranchiseCost().toLocaleString();
             document.getElementById('franchise-sale-value').textContent = FRANCHISE_SALE_VALUE.toLocaleString();
             renderOwnedFranchises();
             updateAcquisitionOptions();
@@ -1183,7 +1249,7 @@
                 ? createCustomTeam(league, customName)
                 : league.teams.find(candidate => candidate.name === teamSelect.value));
             if (!league || !team || leagueOwned(league.id)) return;
-            const cost = career.firstFranchiseClaimed ? FRANCHISE_COST : 0;
+            const cost = career.firstFranchiseClaimed ? nextFranchiseCost() : 0;
             if (getSus() < cost) {
                 setStatus(`You need ${cost.toLocaleString()} SUS to claim this franchise.`);
                 return;

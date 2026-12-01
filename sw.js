@@ -1,9 +1,10 @@
 const CACHE_PREFIX = 'sussy-clicker-cache-';
-const CACHE_NAME = `${CACHE_PREFIX}v8`;
+const CACHE_NAME = `${CACHE_PREFIX}v12`;
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './void-3002.html',
+  './susland.html',
   './planet-worlds.css',
   './planet-worlds.js',
   './casino.html',
