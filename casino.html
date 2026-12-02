@@ -141,7 +141,7 @@
             <button role="tab" aria-selected="false" onclick="switchGame('powerscale', this)">⚡ PowerScale</button>
             <button role="tab" aria-selected="false" onclick="switchGame('teamscale', this)">🏆 TeamScale</button>
         </div>
-        <aside class="casino-risk-notice">Every valid wager has a 75% chance to lose only the bet before the game starts. Otherwise, the game plays by its normal rules; your remaining wallet is safe.</aside>
+        <aside class="casino-risk-notice">Your wager is only settled when the game resolves. Game outcomes determine whether you win or lose the bet; the rest of your wallet is safe.</aside>
     <!-- PLINKO GAME -->
     <div id="game-plinko" class="game-card active">
         <h2>🟢 Sussy Plinko</h2>
@@ -829,11 +829,6 @@
             let currentSus = getSus();
             if (!Number.isSafeInteger(betAmount) || betAmount <= 0) { showSitePopup("Enter a valid whole-number bet!", { type: 'warning', theme: 'casino' }); return false; }
             if (betAmount > currentSus) { showSitePopup("You don't have enough Sus!", { type: 'error', theme: 'casino' }); return false; }
-            if (Math.random() < 0.75) {
-                saveSus(currentSus - betAmount);
-                showSitePopup(`You lost your ${formatCompactNumber(betAmount)} SUS bet before the game started. The rest of your wallet survives.`, { type: 'error', theme: 'casino' });
-                return false;
-            }
             return true;
         }
 
