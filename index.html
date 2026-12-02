@@ -621,8 +621,8 @@
         }
 
         function loadGame() {
-            if (game.lastSaved > 0) {
-                let elapsedSeconds = Math.min(3600, Math.floor((Date.now() - game.lastSaved) / 1000));
+            if (window.gameLastSavedAtLoad > 0) {
+                let elapsedSeconds = Math.min(3600, Math.max(0, Math.floor((Date.now() - window.gameLastSavedAtLoad) / 1000)));
                 let sps = getGrossSPS();
                 if (elapsedSeconds > 0 && sps > 0) {
                     let offlineEarnings = elapsedSeconds * sps;
@@ -632,6 +632,7 @@
                     MARS_BUSINESS_TYPES.forEach(business => {
                         game.marsInventory[business.id] = (Number(game.marsInventory[business.id]) || 0) + marsProductionRate(business) * elapsedSeconds;
                     });
+                    saveGame();
                     setTimeout(() => {
                         showSitePopup(`Offline income: $${Math.floor(creditedOfflineEarnings).toLocaleString()} SUS added to your wallet.`, { type: 'success', theme: game.currentWorld === 'mars' ? 'mars' : 'earth' });
                         updateUI();
@@ -791,7 +792,12 @@
         setInterval(runPassiveIncome, 250);
         setInterval(() => { saveGame(); }, 10000);
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) runPassiveIncome();
+            runPassiveIncome();
+            saveGame();
+        });
+        window.addEventListener('pagehide', () => {
+            runPassiveIncome();
+            saveGame();
         });
         document.addEventListener('keydown', (event) => {
             if (event.target === document.getElementById('main-clicker') &&

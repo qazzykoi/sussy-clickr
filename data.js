@@ -364,6 +364,7 @@ function loadSharedGame() {
 }
 
 window.game = loadSharedGame();
+window.gameLastSavedAtLoad = Number(window.game.lastSaved) || 0;
 let storedSusPoints = Number(window.game.susPoints) || 0;
 Object.defineProperty(window.game, 'susPoints', {
   configurable: true,
