@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#160c2a">
+    <script>
+        if (['earth', 'mars', 'susland', 'void'].includes(new URLSearchParams(location.search).get('arrivalFrom'))) {
+            document.documentElement.classList.add('planet-arrival-pending');
+        }
+    </script>
     <title>SUSSY CLICKR</title>
     <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
     <script src="data.js"></script>
@@ -144,6 +149,37 @@
         .panel.gamble-panel { border-color: #594b2e; background: linear-gradient(145deg, #282315, #171711); }
         .panel.prestige-panel { border-color: #4a3e68; background: linear-gradient(145deg, #211c31, #15141e); }
         .panel.achievement-panel { border-color: #55394b; background: linear-gradient(145deg, #291a27, #17141d); }
+        .shop-section { margin: 20px 0; padding: 18px; border: 1px solid #315443; border-radius: 12px; background: linear-gradient(145deg, #14221e, #111a24); text-align: left; }
+        .shop-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+        .shop-heading h2 { margin: 0; color: var(--text); font-size: 17px; }
+        .shop-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+        .shop-balance { color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+        .shop-item { display: flex; min-height: 160px; flex-direction: column; justify-content: space-between; padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #101821; }
+        .shop-item h3 { margin: 0 0 6px; font-size: 14px; }
+        .shop-item p { margin: 4px 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+        .shop-item .shop-level { color: #dce8e7; font-weight: 700; }
+        .shop-item .action-btn { margin-top: 10px; }
+        .chapter-stores { margin: 20px 0; padding: 18px; border: 1px solid #564c76; border-radius: 12px; background: linear-gradient(145deg, #1d1b2b, #121620); text-align: left; }
+        .chapter-stores[hidden] { display: none; }
+        .chapter-stores-heading { margin-bottom: 14px; }
+        .chapter-stores-heading h2 { margin: 0; color: #e7ddff; font-size: 17px; }
+        .chapter-stores-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+        .chapter-store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; }
+        .chapter-store { min-width: 0; padding: 14px; border: 1px solid #39374d; border-radius: 9px; background: #10141d; }
+        .chapter-store h3 { margin: 0 0 6px; color: #f0ebff; font-size: 14px; }
+        .chapter-store > p { margin: 5px 0 10px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+        .relic-store-grid, .hardware-store-grid { display: grid; gap: 8px; }
+        .store-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 10px; padding: 10px; border: 1px solid #303747; border-radius: 7px; background: #151a25; }
+        .store-item strong, .store-item small { display: block; }
+        .store-item strong { color: #e8edf5; font-size: 11px; }
+        .store-item small { margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+        .store-item .action-btn { width: auto; min-width: 106px; margin: 0; padding: 8px 9px; font-size: 10px; }
+        .server-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+        .server-slot { display: grid; min-height: 60px; place-content: center; gap: 3px; padding: 5px; border: 1px dashed #3c4656; border-radius: 7px; background: #0c1118; color: #6f7e8d; font-size: 9px; text-align: center; }
+        .server-slot.occupied { border-style: solid; border-color: #516b7a; background: linear-gradient(145deg, #1b2c37, #111923); color: #dce8f0; }
+        .server-slot strong { font-size: 10px; }
+        .server-output { margin: 9px 0 0 !important; color: #91e5b7 !important; font-weight: 800; }
         .action-btn { width: 100%; margin: 14px 0 0; padding: 10px 12px; border: 1px solid #354656; border-radius: 8px; background: #202c38; color: #e8f1f3; font-size: 12px; font-weight: 750; cursor: pointer; transition: background .15s, transform .15s; }
         .action-btn:hover:not(:disabled) { border-color: #52e0a0; background: #1b4736; }
         .gamble-panel .action-btn:hover:not(:disabled) { border-color: #f5c66b; background: #514021; }
@@ -161,6 +197,79 @@
         .planet-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -5px auto 22px; }
         .planet-links a { min-width: 150px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel); color: var(--text); font-size: 11px; font-weight: 800; }
         .planet-links a[aria-disabled="true"] { color: #697783; opacity: .6; }
+        .story-panel { max-width: 760px; margin: 0 auto 18px; padding: 16px 18px; border: 1px solid #3c5264; border-radius: 10px; background: linear-gradient(120deg, #17222d, #111820); text-align: left; }
+        .story-kicker { margin: 0 0 5px; color: #9dc9ff; font-size: 9px; font-weight: 850; letter-spacing: .15em; }
+        .story-panel h2 { margin: 0 0 7px; color: #f0f5ff; font-size: 15px; }
+        .story-panel p { margin: 5px 0; color: #aab8c7; font-size: 11px; line-height: 1.55; }
+        .story-panel p strong { color: #dce8f6; }
+        #planet-travel { position: fixed; inset: 0; z-index: 10000; display: grid; align-content: start; justify-items: center; gap: 12px; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #18283a, #070b12 70%); color: #f1f6ff; opacity: 1; transition: opacity .75s ease; }
+        #planet-travel[hidden] { display: none; }
+        html.planet-arrival-pending body > :not(#planet-travel) { visibility: hidden; }
+        html.planet-arrival-pending #planet-travel[hidden] { display: grid; }
+        html.planet-arrival-pending #travel-scene { visibility: hidden; }
+        #planet-travel.is-fading-out { opacity: 0; pointer-events: none; }
+        .travel-stars { position: absolute; z-index: 0; inset: 0; opacity: .6; background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#9fcfff 1px, transparent 1.5px); background-position: 0 0, 29px 43px; background-size: 83px 71px, 109px 93px; animation: travel-star-drift 12s linear infinite; }
+        .travel-scene { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: hidden; border: 0; border-radius: 0; background: transparent; }
+        .travel-sky { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; transition: opacity 1.9s ease; }
+        .travel-sky-atmosphere { background: linear-gradient(180deg, #1d3454 0%, #66869d 58%, #e2a479 100%); }
+        .travel-sky-surface { background: linear-gradient(180deg, #26394d 0%, #a97865 58%, #e3b27e 100%); }
+        .travel-scene[data-stage="atmosphere"] .travel-sky-atmosphere { opacity: 1; }
+        .travel-scene[data-stage="landing"] .travel-sky-atmosphere { opacity: .55; }
+        .travel-scene[data-stage="landing"] .travel-sky-surface { opacity: 1; }
+        .travel-scene[data-destination="earth"] .travel-sky-atmosphere { background: linear-gradient(180deg, #1a365c 0%, #6f9ca8 58%, #f0c18c 100%); }
+        .travel-scene[data-destination="earth"] .travel-sky-surface { background: linear-gradient(180deg, #314c62 0%, #69a79b 58%, #c8d995 100%); }
+        .travel-scene[data-destination="mars"] .travel-sky-atmosphere { background: linear-gradient(180deg, #302a43 0%, #a5574c 58%, #f3a05f 100%); }
+        .travel-scene[data-destination="mars"] .travel-sky-surface { background: linear-gradient(180deg, #513746 0%, #a85b42 58%, #e79a56 100%); }
+        .travel-scene[data-destination="susland"] .travel-sky-atmosphere { background: linear-gradient(180deg, #1a3e4c 0%, #5d9c91 58%, #d0d88b 100%); }
+        .travel-scene[data-destination="susland"] .travel-sky-surface { background: linear-gradient(180deg, #274e51 0%, #7cac70 58%, #c7d68c 100%); }
+        .travel-scene[data-destination="void"] .travel-sky-atmosphere { background: linear-gradient(180deg, #1e2147 0%, #625a9d 58%, #c889b2 100%); }
+        .travel-scene[data-destination="void"] .travel-sky-surface { background: linear-gradient(180deg, #302b59 0%, #76619d 58%, #c08ab0 100%); }
+        .travel-world { position: absolute; z-index: 1; top: 50%; left: 50%; width: 94px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 33% 26%, #a9d8ff, #347e98 48%, #102c43 78%); box-shadow: inset -15px -12px 25px #07111caa, 0 0 42px #58b4da66; transform: translate(-50%, -50%); transition: width 2s cubic-bezier(.2,.7,.2,1), top 2s cubic-bezier(.2,.7,.2,1); }
+        .travel-scene[data-destination="mars"] .travel-world { background: radial-gradient(circle at 33% 25%, #ffc18d, #c44f37 50%, #511c25 80%); box-shadow: inset -25px -20px 34px #210e18bb, 0 0 50px #f2674d77; }
+        .travel-scene[data-destination="susland"] .travel-world { background: radial-gradient(circle at 33% 25%, #d2f3a0, #4f9a58 48%, #1b4034 80%); box-shadow: inset -25px -20px 34px #101f18bb, 0 0 50px #8ce58b77; }
+        .travel-scene[data-destination="void"] .travel-world { background: radial-gradient(circle at 33% 25%, #c4bbff, #5946a0 48%, #17132f 80%); box-shadow: inset -25px -20px 34px #0b0920bb, 0 0 50px #9e86ff77; }
+        .travel-environment { position: absolute; z-index: 2; right: -8%; bottom: -23%; left: -8%; height: 58%; opacity: 0; clip-path: polygon(0 43%, 12% 27%, 22% 39%, 39% 12%, 51% 37%, 67% 16%, 81% 38%, 92% 18%, 100% 34%, 100% 100%, 0 100%); background: linear-gradient(180deg, var(--terrain-top, #bd6845), var(--terrain-bottom, #42262d)); transform: translateY(28%) scale(.9); transition: opacity 1.9s ease, transform 2s cubic-bezier(.2,.7,.2,1); }
+        .travel-scene[data-destination="earth"] .travel-environment { --terrain-top: #368b78; --terrain-bottom: #173c49; }
+        .travel-scene[data-destination="susland"] .travel-environment { --terrain-top: #669449; --terrain-bottom: #234a3a; }
+        .travel-scene[data-destination="void"] .travel-environment { --terrain-top: #65558f; --terrain-bottom: #292541; }
+        .travel-scene[data-stage="atmosphere"] .travel-environment { opacity: .82; transform: translateY(8%) scale(1); }
+        .travel-scene[data-stage="landing"] .travel-environment { opacity: 1; transform: translateY(-5%) scale(1.08); }
+        .travel-clouds { position: absolute; z-index: 4; inset: 35% -35% -25%; border-radius: 50%; background: repeating-linear-gradient(165deg, transparent 0 23px, #dcefff22 24px 31px, transparent 32px 57px); opacity: 0; transform: translateY(-20px) rotate(-12deg); transition: opacity 1.8s ease; }
+        .travel-ground { position: absolute; z-index: 3; right: -15%; bottom: -65%; left: -15%; height: 83%; border-top: 2px solid #ffe4a688; border-radius: 50% 50% 0 0; background: linear-gradient(180deg, #a14d3c, #311d28 78%); opacity: 0; transition: opacity 1.8s ease; }
+        .travel-scene[data-destination="earth"] .travel-ground { border-color: #a4efff99; background: linear-gradient(180deg, #227d72, #123b47 78%); }
+        .travel-scene[data-destination="susland"] .travel-ground { border-color: #c5f396aa; background: linear-gradient(180deg, #598747, #203b2e 78%); }
+        .travel-scene[data-destination="void"] .travel-ground { border-color: #c2aaffaa; background: linear-gradient(180deg, #55417a, #211d3b 78%); }
+        .travel-flames { position: absolute; top: 44%; left: 50%; z-index: 5; width: 34px; height: 72px; opacity: 0; filter: blur(1px); transform: translateX(-50%) scale(.7); }
+        .travel-flames::before, .travel-flames::after { position: absolute; bottom: 0; left: 50%; content: ""; transform: translateX(-50%); clip-path: polygon(50% 100%, 0 0, 50% 20%, 100% 0); }
+        .travel-flames::before { width: 34px; height: 72px; background: linear-gradient(180deg, #fff5a8, #ffbf44 38%, #ff5b24 78%, #ff321a00); }
+        .travel-flames::after { width: 15px; height: 48px; background: linear-gradient(180deg, #fff, #ffef91 42%, #ff6a30 88%, #ff321a00); }
+        .travel-scene[data-stage="space"] .travel-world { width: 94px; }
+        .travel-scene[data-stage="space"] .travel-ship { animation: travel-cruise 2.2s ease-in-out both; }
+        .travel-scene[data-stage="atmosphere"] .travel-world { top: calc(50% + 20vh); width: min(120vw, 75vh); }
+        .travel-scene[data-stage="atmosphere"] .travel-clouds { opacity: .85; animation: travel-cloud-sweep 2.2s ease-out both; }
+        .travel-scene[data-stage="atmosphere"] .travel-flames { opacity: 1; animation: travel-flame-entry 2.2s ease-in-out both, travel-flame-flicker .24s ease-in-out infinite alternate; }
+        .travel-scene[data-stage="atmosphere"] .travel-ship { top: 56%; animation: travel-atmosphere-entry 2.2s cubic-bezier(.35,.05,.6,1) both; }
+        .travel-scene[data-stage="landing"] .travel-world { top: calc(50% + 30vh); width: min(150vw, 125vh); }
+        .travel-scene[data-stage="landing"] .travel-clouds { opacity: .42; }
+        .travel-scene[data-stage="landing"] .travel-ground { opacity: 1; animation: travel-ground-rise 1.8s ease-out both; }
+        .travel-scene[data-stage="landing"] .travel-ship { top: 56%; animation: travel-touchdown 1.8s cubic-bezier(.2,.8,.2,1) both; }
+        .travel-scene[data-stage="landing"] .travel-flames { opacity: 0; transition: opacity .8s ease; }
+        .travel-dust { position: absolute; z-index: 7; bottom: 20%; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: #ffe1af; opacity: 0; transform: translateX(-50%); }
+        .travel-scene[data-stage="landing"] .travel-dust { animation: travel-dust-burst 1.5s ease-out .5s both; }
+        .travel-ship { position: absolute; top: 38%; left: 50%; z-index: 6; font-size: 34px; filter: drop-shadow(0 0 12px #fff); transform: translate(-50%, -50%); }
+        #travel-title { position: relative; z-index: 2; margin: 0; font-size: clamp(20px, 4vw, 29px); text-align: center; text-shadow: 0 2px 18px #000c; }
+        #travel-copy { position: relative; z-index: 2; max-width: 440px; margin: 0; color: #c1ccda; font-size: 13px; line-height: 1.55; text-align: center; text-shadow: 0 2px 12px #000; }
+        #travel-status { position: relative; z-index: 2; color: #8db4d8; font-size: 9px; font-weight: 850; letter-spacing: .18em; text-align: center; text-shadow: 0 2px 10px #000; }
+        @keyframes travel-star-drift { to { background-position: -83px 71px, -80px 136px; } }
+        @keyframes travel-cruise { 50% { transform: translate(-50%, -62%) rotate(-7deg); } to { transform: translate(-50%, -50%) rotate(5deg); } }
+        @keyframes travel-cloud-sweep { from { transform: translateY(32px) rotate(-12deg); } to { transform: translateY(-20px) rotate(-12deg); } }
+        @keyframes travel-atmosphere-entry { from { top: 38%; transform: translate(-50%, -50%) rotate(5deg) scale(1); } to { top: 56%; transform: translate(-50%, -50%) rotate(0) scale(1.1); } }
+        @keyframes travel-flame-entry { from { top: 44%; } to { top: 62%; } }
+        @keyframes travel-flame-flicker { from { filter: blur(1px) brightness(.9); } to { filter: blur(2px) brightness(1.4); } }
+        @keyframes travel-ground-rise { from { bottom: -65%; } to { bottom: -55%; } }
+        @keyframes travel-touchdown { from { top: 56%; transform: translate(-50%, -50%) rotate(0) scale(1.1); } 70% { top: 61%; transform: translate(-50%, -50%) rotate(-3deg) scale(1); } to { top: 56%; transform: translate(-50%, -50%) rotate(0) scale(1); } }
+        @keyframes travel-dust-burst { 20% { opacity: .8; box-shadow: 0 0 0 8px #ffe1af77; } to { opacity: 0; box-shadow: 0 0 0 60px #ffe1af00; } }
+        body.planet-traveling { overflow: hidden; }
         .world-goal { max-width: 760px; margin: 0 auto 22px; padding: 15px 18px; border: 1px solid #704137; border-radius: 8px; background: linear-gradient(110deg, #281916, #18171b); text-align: left; }
         .world-goal-heading { display: flex; justify-content: space-between; gap: 12px; color: #ffb183; font-size: 12px; font-weight: 850; }
         .world-goal-heading span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
@@ -256,8 +365,8 @@
             <a href="stocks.html">📈 Markets</a>
             <a href="casino.html">🎰 Casino</a>
             <a href="team-manager.html">🏆 Team Manager</a>
-            <a id="index-void-link" href="void-3002.html" aria-disabled="true" title="Conquer Mars to unlock Void">◉ Void 3002</a>
-            <a id="index-susland-link" href="susland.html" title="Open Susland activities">🌿 Susland</a>
+            <a id="index-void-link" href="void-3002.html" data-planet-destination="void" aria-disabled="true" title="Conquer Mars to unlock Void">◉ Void 3002</a>
+            <a id="index-susland-link" href="susland.html" data-planet-destination="susland" title="Open Susland activities">🌿 Susland</a>
         </nav>
     </header>
 
@@ -276,6 +385,23 @@
             <p id="landing-status" aria-live="polite">Approach vector locked...</p>
             <button id="enter-mars-btn" onclick="enterMars()" hidden>TOUCH DOWN ON MARS</button>
         </div>
+    </div>
+    <div id="planet-travel" role="status" aria-live="polite" aria-hidden="true" hidden>
+        <div class="travel-stars" aria-hidden="true"></div>
+        <div id="travel-scene" class="travel-scene" data-stage="space" data-destination="mars" aria-hidden="true">
+            <div class="travel-sky travel-sky-atmosphere"></div>
+            <div class="travel-sky travel-sky-surface"></div>
+            <div class="travel-world"></div>
+            <div class="travel-clouds"></div>
+            <div class="travel-environment"></div>
+            <div class="travel-ground"></div>
+            <div class="travel-flames" aria-hidden="true"></div>
+            <div id="travel-ship" class="travel-ship">🚀</div>
+            <div class="travel-dust"></div>
+        </div>
+        <h2 id="travel-title">Receiving approach vector</h2>
+        <p id="travel-copy">Synchronizing the ship with the incoming route.</p>
+        <span id="travel-status">INBOUND TRANSIT</span>
     </div>
 
     <main class="game-shell">
@@ -297,9 +423,15 @@
         <button id="mars-tab" onclick="switchWorld('mars')" aria-pressed="false" disabled title="Reach 1B SUS to unlock Mars">🔒 MARS</button>
     </nav>
     <nav class="planet-links" aria-label="Planet industries">
-        <a id="void-link" href="void-3002.html" aria-disabled="true" title="Conquer Mars to unlock Void">🔒 VOID 3002</a>
-        <a id="susland-link" href="susland.html" title="Open Susland activities">🌿 SUSLAND ACTIVITY DECK</a>
+        <a id="void-link" href="void-3002.html" data-planet-destination="void" aria-disabled="true" title="Conquer Mars to unlock Void">🔒 VOID 3002</a>
+        <a id="susland-link" href="susland.html" data-planet-destination="susland" title="Open Susland activities">🌿 SUSLAND ACTIVITY DECK</a>
     </nav>
+    <section class="story-panel" aria-labelledby="story-chapter" aria-live="polite">
+        <p class="story-kicker">MISSION CHRONICLES</p>
+        <h2 id="story-chapter">Chapter 1 · The Vent Signal</h2>
+        <p id="story-copy">A strange pulse is rattling through the vents beneath your city. Every SUS you earn brings its source into focus.</p>
+        <p><strong>Next objective:</strong> <span id="story-objective">Build your empire and follow the signal to Mars.</span></p>
+    </section>
     <section class="world-goal" aria-label="Tax office">
         <div class="world-goal-heading"><span>UNEXPECTED TAX OFFICE</span><span id="tax-status">Checking your records…</span></div>
         <p id="tax-detail">Your clicks and passive income pay in full. Pay surprise tax bills before random fines begin.</p>
@@ -341,8 +473,8 @@
         <div class="panel gamble-panel">
             <div>
                 <h3>🎰 Double or Coderot</h3>
-                <p>25% chance: Double your cash.</p>
-                <p>75% chance: Bankruptcy. Your wallet is wiped.</p>
+                <p><span id="gamble-win-chance">25%</span> chance: Double your cash.</p>
+                <p><span id="gamble-loss-chance">75%</span> chance: Bankruptcy. Your wallet is wiped.</p>
             </div>
             <button id="btn-gamble" class="action-btn" onclick="gambleEverything()">SPIN THE WHEEL</button>
         </div>
@@ -365,6 +497,37 @@
         </div>
 
     </div>
+    </section>
+
+    <section class="shop-section" aria-labelledby="item-shop-heading">
+        <div class="shop-heading">
+            <div>
+                <h2 id="item-shop-heading">🛒 Item Shop</h2>
+                <p>Permanent upgrades. Prices rise with each purchase and survive prestige.</p>
+            </div>
+            <span class="shop-balance">Wallet: $<span id="shop-balance">0</span></span>
+        </div>
+        <div id="item-shop-grid" class="shop-grid"></div>
+    </section>
+    <section id="chapter-two-stores" class="chapter-stores" aria-labelledby="chapter-two-stores-heading" hidden>
+        <div class="chapter-stores-heading">
+            <h2 id="chapter-two-stores-heading">🔓 Chapter Two Supply Network</h2>
+            <p>Mars has opened new trade routes. Spend SUS on relics or build a neighboring PC parts grid for passive SPS.</p>
+        </div>
+        <div class="chapter-store-grid">
+            <article class="chapter-store" aria-labelledby="relic-store-heading">
+                <h3 id="relic-store-heading">✨ Relic Store</h3>
+                <p>Buy permanent relics, then equip up to two. Their effects apply across the shared game.</p>
+                <div id="relic-store-grid" class="relic-store-grid"></div>
+            </article>
+            <article class="chapter-store" aria-labelledby="pc-store-heading">
+                <h3 id="pc-store-heading">🖥️ PC Store</h3>
+                <p>Buy parts to fill the next open rack slot. Place GPUs beside fans and routers for extra output.</p>
+                <div id="hardware-store-grid" class="hardware-store-grid"></div>
+                <div id="server-grid" class="server-grid" role="group" aria-label="PC parts rack"></div>
+                <p class="server-output">PC output: <span id="pc-store-sps">0</span> SPS</p>
+            </article>
+        </div>
     </section>
 
     <section id="mars-world" hidden>
@@ -425,6 +588,12 @@
         const EARTH_GOAL = 1000000000;
         const MARS_GOAL = 1000000000000;
         const PRESTIGE_BASE_REQUIREMENT = 1000000;
+        const ITEM_SHOP_ITEMS = [
+            { id: 'income', icon: '💰', name: 'Greased Clicker', detail: '+10% to click and passive income per level.', cost: 2500 },
+            { id: 'luck', icon: '🍀', name: 'Lucky Socks', detail: '+5 percentage points to risk-game win chances per level (up to 75%).', cost: 7500, maxLevel: 10 },
+            { id: 'sps', icon: '⚡', name: 'Pocket Generator', detail: 'Permanently adds 5 base SUS per second per level.', cost: 5000 },
+            { id: 'stock', icon: '📦', name: 'Cargo Expander', detail: 'Increases production for every Mars cargo stock by 50% per level.', cost: 15000 }
+        ];
         const MARS_BUSINESS_TYPES = [
             { id: 'dustMine', icon: '⛏️', name: 'Red Dust Mine', product: 'Refined iron', detail: 'Extract iron-rich basalt and sell refined feedstock to construction crews.', cost: 250000000, baseSps: 1250000 },
             { id: 'domeResort', icon: '🏨', name: 'Dome Resort', product: 'Habitat bookings', detail: 'Sell low-gravity stays with premium oxygen and life-support packages.', cost: 5000000000, baseSps: 10000000 },
@@ -443,7 +612,67 @@
         }
 
         function marsProductionRate(business, owned = Number(game.marsBusinesses[business.id]) || 0) {
-            return owned * (0.08 + Math.min(1, owned * 0.01));
+            return owned * (0.08 + Math.min(1, owned * 0.01)) * Math.pow(1.5, getShopLevel('stock'));
+        }
+
+        function ensureShopSaveState() {
+            if (!game.shopUpgrades || typeof game.shopUpgrades !== 'object' || Array.isArray(game.shopUpgrades)) {
+                game.shopUpgrades = { income: 0, luck: 0, sps: 0, stock: 0 };
+            }
+            ITEM_SHOP_ITEMS.forEach(item => {
+                game.shopUpgrades[item.id] = Math.max(0, Math.floor(Number(game.shopUpgrades[item.id]) || 0));
+                if (item.maxLevel) game.shopUpgrades[item.id] = Math.min(item.maxLevel, game.shopUpgrades[item.id]);
+            });
+        }
+
+        function getShopLevel(id) {
+            return Math.max(0, Math.floor(Number(game.shopUpgrades?.[id]) || 0));
+        }
+
+        function getShopItemCost(item) {
+            return Math.floor(item.cost * Math.pow(1.8, getShopLevel(item.id)));
+        }
+
+        function buildItemShop() {
+            document.getElementById('item-shop-grid').innerHTML = ITEM_SHOP_ITEMS.map(item => `
+                <article class="shop-item">
+                    <div>
+                        <h3>${item.icon} ${item.name}</h3>
+                        <p>${item.detail}</p>
+                        <p class="shop-level">Level <span id="shop-level-${item.id}">0</span>${item.maxLevel ? ` / ${item.maxLevel}` : ''}</p>
+                    </div>
+                    <button id="shop-buy-${item.id}" class="action-btn" onclick="buyShopItem('${item.id}')"></button>
+                </article>
+            `).join('');
+        }
+
+        function buyShopItem(id) {
+            const item = ITEM_SHOP_ITEMS.find(entry => entry.id === id);
+            if (!item) return;
+            const level = getShopLevel(id);
+            if (item.maxLevel && level >= item.maxLevel) return;
+            const cost = getShopItemCost(item);
+            if (game.susPoints < cost) return;
+            game.susPoints -= cost;
+            game.shopUpgrades[id] = level + 1;
+            playSound('click');
+            saveGame();
+            updateUI();
+            showSitePopup(`${item.name} upgraded to level ${level + 1}.`, { type: 'success' });
+        }
+
+        function updateItemShopUI() {
+            document.getElementById('shop-balance').textContent = formatCompactNumber(game.susPoints);
+            ITEM_SHOP_ITEMS.forEach(item => {
+                const level = getShopLevel(item.id);
+                const cost = getShopItemCost(item);
+                const button = document.getElementById(`shop-buy-${item.id}`);
+                document.getElementById(`shop-level-${item.id}`).textContent = level;
+                button.disabled = game.susPoints < cost || Boolean(item.maxLevel && level >= item.maxLevel);
+                button.textContent = item.maxLevel && level >= item.maxLevel
+                    ? 'MAX LEVEL'
+                    : `Upgrade · $${formatCompactNumber(cost)}`;
+            });
         }
 
         function ensureMarsSaveState() {
@@ -608,16 +837,131 @@
         function switchWorld(world) {
             if (world !== 'earth' && world !== 'mars') return;
             if (world === 'mars' && !game.marsUnlocked) return;
-            game.currentWorld = world;
-            saveGame();
-            updateUI();
+            if (travelInProgress || game.currentWorld === world) return;
+            startPlanetTravel(world, () => {
+                game.currentWorld = world;
+                saveGame();
+                updateUI();
+            });
         }
 
         function enterMars() {
             document.getElementById('mars-landing').hidden = true;
-            game.currentWorld = 'mars';
-            saveGame();
-            updateUI();
+            switchWorld('mars');
+        }
+
+        let travelInProgress = false;
+        const PLANET_TRAVEL = {
+            earth: { label: 'Earth' },
+            mars: { label: 'Mars' },
+            void: { label: 'Void 3002' },
+            susland: { label: 'Susland' }
+        };
+
+        function startPlanetTravel(destination, onArrival, originId, keepOverlayForNavigation = false) {
+            if (travelInProgress) return;
+            const target = PLANET_TRAVEL[destination];
+            const origin = PLANET_TRAVEL[originId || (game.currentWorld === 'mars' ? 'mars' : 'earth')];
+            if (!target || !origin) return;
+            travelInProgress = true;
+            const overlay = document.getElementById('planet-travel');
+            const scene = document.getElementById('travel-scene');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const phaseDuration = reducedMotion ? 50 : 2200;
+            const fadeDuration = reducedMotion ? 0 : 750;
+            overlay.classList.remove('is-fading-out');
+            scene.dataset.destination = destination;
+            scene.dataset.stage = '';
+            void scene.offsetWidth;
+            overlay.hidden = false;
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('planet-traveling');
+            const phases = [
+                { stage: 'space', title: `Cruising to ${target.label}`, copy: `${origin.label} slips away behind the ship as the destination grows from a distant point of light.`, status: 'PHASE 1 OF 3 · DEEP SPACE' },
+                { stage: 'atmosphere', title: `Entering ${target.label}'s atmosphere`, copy: 'Clouds rush past the windows as the ship begins its descent.', status: 'PHASE 2 OF 3 · ATMOSPHERIC ENTRY' },
+                { stage: 'landing', title: `Landing on ${target.label}`, copy: 'The engines flare, the landing gear meets the ground, and the crew steps into a new world.', status: 'PHASE 3 OF 3 · TOUCHDOWN' }
+            ];
+            const advancePhase = (index) => {
+                if (index >= phases.length) {
+                    if (onArrival) onArrival();
+                    if (keepOverlayForNavigation) return;
+                    overlay.classList.add('is-fading-out');
+                    window.setTimeout(() => {
+                        overlay.hidden = true;
+                        overlay.setAttribute('aria-hidden', 'true');
+                        overlay.classList.remove('is-fading-out');
+                        document.body.classList.remove('planet-traveling');
+                        travelInProgress = false;
+                    }, fadeDuration);
+                    return;
+                }
+                const phase = phases[index];
+                scene.dataset.stage = phase.stage;
+                document.getElementById('travel-title').textContent = phase.title;
+                document.getElementById('travel-copy').textContent = phase.copy;
+                document.getElementById('travel-status').textContent = phase.status;
+                window.setTimeout(() => advancePhase(index + 1), phaseDuration);
+            };
+            advancePhase(0);
+            document.documentElement.classList.remove('planet-arrival-pending');
+        }
+
+        const prefetchedPlanetPages = new Set();
+        function prefetchPlanetPage(href) {
+            const destination = new URL(href, window.location.href);
+            if (destination.origin !== window.location.origin || prefetchedPlanetPages.has(destination.href)) return;
+            const prefetch = document.createElement('link');
+            prefetch.rel = 'prefetch';
+            prefetch.href = destination.href;
+            document.head.appendChild(prefetch);
+            prefetchedPlanetPages.add(destination.href);
+        }
+
+        function bindPlanetTravelLinks() {
+            document.addEventListener('click', (event) => {
+                if (!(event.target instanceof Element)) return;
+                const link = event.target.closest('a[data-planet-destination]');
+                if (!link || link.getAttribute('aria-disabled') === 'true') return;
+                const destination = link.dataset.planetDestination;
+                if (destination === 'void' && !game.voidUnlocked) return;
+                if (destination !== 'void' && destination !== 'susland') return;
+                event.preventDefault();
+                prefetchPlanetPage(link.href);
+                startPlanetTravel(destination, () => window.location.assign(link.href), undefined, true);
+            });
+        }
+
+        function updateStoryUI() {
+            const chapter = document.getElementById('story-chapter');
+            const copy = document.getElementById('story-copy');
+            const objective = document.getElementById('story-objective');
+            if (game.marsWon) {
+                chapter.textContent = 'Chapter 3 · Beyond the Red Horizon';
+                copy.textContent = game.currentWorld === 'mars'
+                    ? 'Mars is yours, but the last transmission points past its moons. The crew is preparing to follow the signal into the Void.'
+                    : 'With Mars conquered, the crew discovers a route to the Void. Susland offers a living refuge while the ship prepares for its next leap.';
+                objective.textContent = game.voidUnlocked
+                    ? 'Explore Void 3002 or visit Susland to uncover what the signal left behind.'
+                    : 'Conquer Mars to reveal the route to Void 3002.';
+            } else if (game.marsUnlocked) {
+                chapter.textContent = 'Chapter 2 · The Red Frontier';
+                copy.textContent = game.currentWorld === 'mars'
+                    ? 'The signal led your crew to Mars. Beneath the red dust, abandoned freight beacons lead to a cache of relics and salvaged PC hardware.'
+                    : 'A signal from Mars has answered the vent network. The crew has opened its relic and PC supply stores while Susland glows on the navigation chart.';
+                objective.textContent = 'Use the unlocked Relic Store and PC Store, then build Martian industries and reach 1T SUS.';
+            } else {
+                chapter.textContent = 'Chapter 1 · The Vent Signal';
+                copy.textContent = 'A strange pulse is rattling through the vents beneath your city. Every SUS you earn brings its source into focus; somewhere beyond Earth, something is listening.';
+                objective.textContent = 'Grow your empire to 1B SUS and follow the signal to Mars. Susland is open for exploration along the way.';
+            }
+        }
+
+        function playReturnLanding() {
+            const arrivalFrom = new URLSearchParams(window.location.search).get('arrivalFrom');
+            if (!PLANET_TRAVEL[arrivalFrom]) return;
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+            const destination = game.marsUnlocked && game.currentWorld === 'mars' ? 'mars' : 'earth';
+            startPlanetTravel(destination, null, arrivalFrom);
         }
 
         function loadGame() {
@@ -666,11 +1010,12 @@
         function getTemporaryIncomeMultiplier() { return Date.now() < temporaryIncomeBoostUntil ? 2 : 1; }
         function getClickPower() {
             const relicMultiplier = hasRelic('mewing') ? 2 : 1;
-            return game.basePointsPerClick * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier();
+            return game.basePointsPerClick * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier() * Math.pow(1.1, getShopLevel('income'));
         }
         function getGrossSPS() {
             const relicMultiplier = hasRelic('mewing') ? 0.5 : 1;
-            return (game.baseAutoSusPerSecond + getMarsSPS()) * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier();
+            const shopSPS = getShopLevel('sps') * 5;
+            return (game.baseAutoSusPerSecond + getMarsSPS() + getServerGridSPS() + shopSPS) * relicMultiplier * getEffectivePrestigeMultiplier() * getTemporaryIncomeMultiplier() * Math.pow(1.1, getShopLevel('income'));
         }
         function getSPS() {
             return getGrossSPS();
@@ -752,15 +1097,15 @@
 
         function gambleEverything() {
             if (game.susPoints <= 0) return;
-            if (Math.random() < 0.75) {
+            if (Math.random() >= getRiskGameWinChance()) {
                 game.susPoints = 0;
                 game.totalLosses++;
                 playSound('lose');
-                showSitePopup("BANKRUPTCY! 75% odds and you still clicked. Absolute financial genius.", { type: 'error' });
+                showSitePopup(`BANKRUPTCY! ${Math.round((1 - getRiskGameWinChance()) * 100)}% odds and you still clicked. Absolute financial genius.`, { type: 'error' });
             } else {
                 game.susPoints *= 2;
                 playSound('win');
-                showSitePopup("25% miracle! You doubled your money. Don't get used to it.", { type: 'success' });
+                showSitePopup(`${Math.round(getRiskGameWinChance() * 100)}% miracle! You doubled your money. Don't get used to it.`, { type: 'success' });
             }
             saveGame();
             updateUI();
@@ -773,6 +1118,7 @@
                 let gain = Math.floor(Math.log10(game.susPoints / requirement)) + 1;
                 game.prestigeMultiplier += gain; game.baseWinPrice = Math.ceil(game.baseWinPrice * 1.025); game.winPrice = game.baseWinPrice;
                 game.susPoints = 0; game.basePointsPerClick = 1; game.baseAutoSusPerSecond = 0; game.costs.disguise = 50; game.costs.vent = 300;
+                saveGame();
                 playSound('prestige'); showSitePopup(`ASCENSION ATTAINED! Effective income multiplier is now ${formatCompactNumber(getEffectivePrestigeMultiplier(), 2)}x.`, { type: 'success', theme: 'earth' }); updateUI();
             }
         }
@@ -798,7 +1144,7 @@
         window.addEventListener('pagehide', () => {
             runPassiveIncome();
             saveGame();
-        });
+       });
         document.addEventListener('keydown', (event) => {
             if (event.target === document.getElementById('main-clicker') &&
                 event.key === ' ' && event.repeat) {
@@ -833,7 +1179,11 @@
         }
 
         function getEncounterWinChance() {
-            return 0.25;
+            return getRiskGameWinChance();
+        }
+
+        function getRiskGameWinChance() {
+            return Math.min(0.75, 0.25 + getShopLevel('luck') * 0.05);
         }
 
         function getEncounterWagerRate() {
@@ -847,11 +1197,11 @@
         setInterval(() => {
             const frequencyChance = getEncounterFrequencyChance();
             if (game.susPoints > 500 && Math.random() < frequencyChance) {
-                const wagerRate = getEncounterWagerRate();
                 const winChance = getEncounterWinChance();
+                const wagerRate = getEncounterWagerRate();
                 const wager = Math.floor(game.susPoints * wagerRate);
                 const encounter = slangEncounters[Math.floor(Math.random() * slangEncounters.length)];
-                showSiteConfirm(`${encounter.text}\n\n75% chance of instant bankruptcy; 25% chance to win ${Math.round(wagerRate * 100)}% of your wallet ($${formatCompactNumber(wager)}). Take the risk?`, { confirmText: 'Take encounter', cancelText: 'Run' }).then((accepted) => {
+                showSiteConfirm(`${encounter.text}\n\n${Math.round((1 - winChance) * 100)}% chance of instant bankruptcy; ${Math.round(winChance * 100)}% chance to win ${Math.round(wagerRate * 100)}% of your wallet ($${formatCompactNumber(wager)}). Take the risk?`, { confirmText: 'Take encounter', cancelText: 'Run' }).then((accepted) => {
                     if (!accepted) return;
                     if (Math.random() < winChance) {
                         game.susPoints += wager;
@@ -889,11 +1239,17 @@
             document.getElementById('btn-disguise').disabled = (game.susPoints < game.costs.disguise);
             document.getElementById('btn-vent').disabled = (game.susPoints < game.costs.vent);
             document.getElementById('btn-gamble').disabled = (game.susPoints <= 0);
+            const winChancePercent = Math.round(getRiskGameWinChance() * 100);
+            document.getElementById('gamble-win-chance').textContent = `${winChancePercent}%`;
+            document.getElementById('gamble-loss-chance').textContent = `${100 - winChancePercent}%`;
+            updateItemShopUI();
+            updateChapterTwoStoresUI();
             updateTaxUI();
 
             const marsUnlocked = Boolean(game.marsUnlocked);
             const currentWorld = marsUnlocked && game.currentWorld === 'mars' ? 'mars' : 'earth';
             game.currentWorld = currentWorld;
+            updateStoryUI();
             document.getElementById('earth-tab').setAttribute('aria-pressed', String(currentWorld === 'earth'));
             const marsTab = document.getElementById('mars-tab');
             marsTab.disabled = !marsUnlocked;
@@ -948,12 +1304,96 @@
             }
         }
         const RELIC_POOL = [
-  { id: 'mewing', name: '🤫 Mewing Streak', desc: '2x Click Power, 0.5x SPS' },
-  { id: 'insider', name: '📈 Pelosi Insider', desc: '+25% Stock Sell Value in SSX' },
-          { id: 'luck', name: '🍀 Rigged RNG', desc: '1.5x Payout on Casino Wins' }
+  { id: 'mewing', name: '🤫 Mewing Streak', desc: '2x Click Power, 0.5x SPS', cost: 25000 },
+  { id: 'insider', name: '📈 Pelosi Insider', desc: '+25% Stock Sell Value in SSX', cost: 50000 },
+          { id: 'luck', name: '🍀 Rigged RNG', desc: '1.5x Payout on Casino Wins', cost: 75000 }
 ];
 
+function ensureChapterTwoStoreState() {
+  const validRelicIds = new Set(RELIC_POOL.map((relic) => relic.id));
+  const equipped = Array.isArray(game.equippedRelics) ? game.equippedRelics : [];
+  const owned = Array.isArray(game.ownedRelics) ? game.ownedRelics : [];
+  game.ownedRelics = [...new Set([...owned, ...equipped])].filter((id) => validRelicIds.has(id));
+  game.equippedRelics = [...new Set(equipped)].filter((id) => game.ownedRelics.includes(id)).slice(0, 2);
+  if (!Array.isArray(game.serverGrid)) game.serverGrid = Array(9).fill(null);
+  game.serverGrid = Array.from({ length: 9 }, (_, index) => {
+    const type = game.serverGrid[index];
+    return Object.hasOwn(HARDWARE_TYPES, type) ? type : null;
+  });
+}
+
+function buildChapterTwoStores() {
+  document.getElementById('relic-store-grid').innerHTML = RELIC_POOL.map((relic) => `
+    <div class="store-item">
+      <div><strong>${relic.name}</strong><small>${relic.desc}</small></div>
+      <button id="relic-action-${relic.id}" class="action-btn" type="button" onclick="buyOrToggleRelic('${relic.id}')"></button>
+    </div>
+  `).join('');
+  document.getElementById('hardware-store-grid').innerHTML = Object.entries(HARDWARE_TYPES).map(([id, hardware]) => `
+    <div class="store-item">
+      <div><strong>${hardware.icon} ${hardware.name}</strong><small>+${formatCompactNumber(hardware.baseSps)} base SPS · Cost $${formatCompactNumber(hardware.cost)}</small></div>
+      <button id="hardware-buy-${id}" class="action-btn" type="button" onclick="buyHardware('${id}')"></button>
+    </div>
+  `).join('');
+  document.getElementById('server-grid').innerHTML = game.serverGrid.map((_, index) => `
+    <div id="server-slot-${index}" class="server-slot" aria-label="Rack slot ${index + 1}"></div>
+  `).join('');
+}
+
+function updateChapterTwoStoresUI() {
+  const unlocked = Boolean(game.marsUnlocked);
+  document.getElementById('chapter-two-stores').hidden = !unlocked;
+  if (!unlocked) return;
+
+  RELIC_POOL.forEach((relic) => {
+    const button = document.getElementById(`relic-action-${relic.id}`);
+    const isOwned = game.ownedRelics.includes(relic.id);
+    const isEquipped = game.equippedRelics.includes(relic.id);
+    const hasOpenSlot = game.equippedRelics.length < 2;
+    button.disabled = !isOwned && game.susPoints < relic.cost || isOwned && !isEquipped && !hasOpenSlot;
+    button.textContent = isEquipped
+      ? 'Unequip'
+      : isOwned
+        ? hasOpenSlot ? 'Equip' : '2 slots full'
+        : `Buy · $${formatCompactNumber(relic.cost)}`;
+  });
+
+  const hasOpenRackSlot = game.serverGrid.includes(null);
+  Object.entries(HARDWARE_TYPES).forEach(([id, hardware]) => {
+    const button = document.getElementById(`hardware-buy-${id}`);
+    button.disabled = !hasOpenRackSlot || game.susPoints < hardware.cost;
+    button.textContent = hasOpenRackSlot ? `Buy · $${formatCompactNumber(hardware.cost)}` : 'Rack full';
+  });
+  game.serverGrid.forEach((id, index) => {
+    const slot = document.getElementById(`server-slot-${index}`);
+    const hardware = id ? HARDWARE_TYPES[id] : null;
+    slot.classList.toggle('occupied', Boolean(hardware));
+    slot.innerHTML = hardware
+      ? `<strong>${hardware.icon} ${hardware.name}</strong><span>+${formatCompactNumber(hardware.baseSps)} SPS</span>`
+      : '<span>OPEN SLOT</span>';
+    slot.setAttribute('aria-label', hardware ? `Rack slot ${index + 1}: ${hardware.name}` : `Rack slot ${index + 1}: empty`);
+  });
+  document.getElementById('pc-store-sps').textContent = formatSPS(getServerGridSPS());
+}
+
+function buyOrToggleRelic(id) {
+  const relic = RELIC_POOL.find((item) => item.id === id);
+  if (!relic || !game.marsUnlocked) return;
+  if (game.ownedRelics.includes(id)) {
+    toggleRelic(id);
+    return;
+  }
+  if (game.susPoints < relic.cost) return;
+  game.susPoints -= relic.cost;
+  game.ownedRelics.push(id);
+  if (game.equippedRelics.length < 2) game.equippedRelics.push(id);
+  saveGame();
+  updateUI();
+  showSitePopup(`${relic.name} acquired${game.equippedRelics.includes(id) ? ' and equipped' : ''}.`, { type: 'success' });
+}
+
 function toggleRelic(id) {
+  if (!game.ownedRelics.includes(id)) return;
   const idx = game.equippedRelics.indexOf(id);
   if (idx > -1) {
     game.equippedRelics.splice(idx, 1);
@@ -971,6 +1411,18 @@ const HARDWARE_TYPES = {
   fan: { name: 'RGB Fan', cost: 7500, baseSps: 3000, icon: '❄️' },
   router: { name: '5G Router', cost: 12000, baseSps: 10000, icon: '📡' }
 };
+
+function buyHardware(id) {
+  const hardware = HARDWARE_TYPES[id];
+  if (!hardware || !game.marsUnlocked || game.susPoints < hardware.cost) return;
+  const slot = game.serverGrid.indexOf(null);
+  if (slot < 0) return;
+  game.susPoints -= hardware.cost;
+  game.serverGrid[slot] = id;
+  playSound('click');
+  saveGame();
+  updateUI();
+}
 
 function getServerGridSPS() {
   let total = 0;
@@ -998,8 +1450,14 @@ function getServerGridSPS() {
         });
 
         ensureMarsSaveState();
+        ensureShopSaveState();
+        ensureChapterTwoStoreState();
+        buildItemShop();
+        buildChapterTwoStores();
         buildMarsBusinesses();
+        bindPlanetTravelLinks();
         loadGame();
         updateUI();
+        playReturnLanding();
     </script>
     <script src="auto-update.js"></script>

@@ -185,7 +185,7 @@ function showLocked() {
   const requirements = {
     void: 'Conquer Mars on the Clicker page to open the Void industries.'
   };
-  document.getElementById('locked-message').innerHTML = `<h2>Planet locked</h2><p>${requirements[planet]}</p><a class="action" href="index.html">Return to the Clicker</a>`;
+  document.getElementById('locked-message').innerHTML = `<h2>Planet locked</h2><p>${requirements[planet]}</p><a class="action" href="index.html?arrivalFrom=void">Return to the Clicker</a>`;
   document.getElementById('locked-message').classList.remove('hidden');
   document.getElementById('planet-content').classList.add('hidden');
 }

@@ -186,6 +186,7 @@ const DEFAULT_GAME = {
   },
   marsContract: { activeBusiness: '', target: 0, reward: 0, completed: 0 },
   marsResearch: [],
+  shopUpgrades: { income: 0, luck: 0, sps: 0, stock: 0 },
   suslandGame: {
     arcade: {
       farm: {
@@ -237,6 +238,7 @@ const DEFAULT_GAME = {
   },
   totalLosses: 0,
   costs: { disguise: 50, vent: 300 },
+  ownedRelics: [],
   equippedRelics: [],
   serverGrid: Array(9).fill(null),
   activeChallenge: null,
