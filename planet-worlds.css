@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 :root { color-scheme: dark; --page: #0f0f12; --panel: #15151c; --raised: #1a1a24; --line: #38333b; --ink: #f5f2f5; --muted: #aaa6b0; --accent: #00ff66; --accent-dark: #ff3333; --red: #ff444f; --gold: #ffcc00; }
-body { min-height: 100vh; margin: 0; padding: 0 20px 48px; background-color: var(--page); background-image: radial-gradient(ellipse at 50% 0, #30101855, transparent 56%), radial-gradient(ellipse at 90% 85%, #10252244, transparent 38%); color: var(--ink); font-family: Impact, "Arial Black", sans-serif; }
+body { min-height: 100vh; margin: 0; padding: 0 20px 48px; background-color: var(--page); background-image: radial-gradient(ellipse at 50% 0, #30101855, transparent 56%), radial-gradient(ellipse at 90% 85%, #10252244, transparent 38%); color: var(--ink); font-family: 'Comic Sans MS', cursive, sans-serif; }
 button, select { font: inherit; }
 a { color: inherit; text-decoration: none; }
 .shell { width: min(1120px, 100%); margin: 0 auto; }
@@ -14,7 +14,7 @@ a { color: inherit; text-decoration: none; }
 .site-nav a:hover,.site-nav a[aria-current="page"] { border-color: var(--red); background: #24161a; color: #fff; }
 .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 33px 0 22px; }
 .eyebrow { margin: 0 0 7px; color: var(--gold); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-h1, h2, h3 { font-family: Impact, "Arial Black", sans-serif; font-weight: 900; letter-spacing: .02em; text-shadow: 2px 2px 0 #111; }
+h1, h2, h3 { font-family: 'Comic Sans MS', cursive, sans-serif; font-weight: 900; letter-spacing: .02em; text-shadow: 2px 2px 0 #111; }
 h1 { margin: 0; color: var(--red); font-size: clamp(32px, 6vw, 56px); line-height: 1; text-shadow: 3px 3px 0 #fff, 0 0 22px #ff333366; }
 h2 { color: #fff; }
 h3 { color: #fff; }

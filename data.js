@@ -1,7 +1,13 @@
 const SAVE_KEY = 'sussy_clicker_save_v5';
 const SAVE_BACKUP_KEY = `${SAVE_KEY}_backup`;
-const SAVE_VERSION = 7;
+const SAVE_VERSION = 8;
 const PLAYER_SAVE_RESET_KEY = 'sussy_clickr_player_reset_20261201_v2';
+const GAME_COST_FACTOR = 0.2;
+
+function gameCost(amount) {
+  const cost = Number(amount);
+  return Number.isFinite(cost) ? Math.max(1, Math.floor(cost * GAME_COST_FACTOR)) : Infinity;
+}
 
 function resetPlayerSavesOnce() {
   if (localStorage.getItem(PLAYER_SAVE_RESET_KEY) === 'complete') return;
@@ -166,8 +172,10 @@ const DEFAULT_GAME = {
   neptuneUnlocked: false,
   neptuneWon: false,
   voidUnlocked: false,
+  voidEndingSeen: false,
   currentWorld: 'earth',
-  taxAccount: { nextAssessmentAt: 0, bill: 0, dueAt: 0, lastFineAt: 0 },
+  coderotUnlocked: false,
+  secretWorldUnlocked: false,
   marsBusinesses: {
     dustMine: 0,
     domeResort: 0,
@@ -187,6 +195,7 @@ const DEFAULT_GAME = {
   marsContract: { activeBusiness: '', target: 0, reward: 0, completed: 0 },
   marsResearch: [],
   shopUpgrades: { income: 0, luck: 0, sps: 0, stock: 0 },
+  auraBonuses: { click: 0, income: 0, all: 0 },
   suslandGame: {
     arcade: {
       farm: {
@@ -233,14 +242,19 @@ const DEFAULT_GAME = {
     carCompany: {
       founded: false, level: 0, features: { engine: 0, aero: 0, factory: 0 },
       races: 0, reputation: 0, lastEvent: '', model: null, modelsBuilt: 0,
-      unitsSold: 0
+      unitsSold: 0, researchProject: null, completedResearch: [],
+      staff: { designer: 0, engineer: 0, technician: 0, marketer: 0 },
+      staffTraining: { designer: 0, engineer: 0, technician: 0, marketer: 0 },
+      morale: 75, production: { units: 0, remainingSeconds: 0, totalSeconds: 0 },
+      marketingSeconds: 0, dealerLevel: 0, treasury: 0, lifetimeRevenue: 0,
+      lifetimeCosts: 0, raceWins: 0, raceLosses: 0, bestLap: 0,
+      testRuns: 0, recallPending: false
     }
   },
   totalLosses: 0,
   costs: { disguise: 50, vent: 300 },
   ownedRelics: [],
   equippedRelics: [],
-  serverGrid: Array(9).fill(null),
   activeChallenge: null,
   completedChallenges: [],
   positions: [],
@@ -294,23 +308,11 @@ function loadSharedGame() {
     }
 
     const migrated = deepMergeDefaults(DEFAULT_GAME, saved);
-    if (
-      (Number(saved.saveVersion) || 0) < SAVE_VERSION &&
-      saved.costs &&
-      typeof saved.costs === 'object' &&
-      !Array.isArray(saved.costs)
-    ) {
-      ['disguise', 'vent'].forEach((key) => {
-        const savedCost = Number(saved.costs[key]);
-        if (Number.isFinite(savedCost) && savedCost > 0) {
-          migrated.costs[key] = Math.ceil(savedCost * 2);
-        }
-      });
-    }
     const normalizedSusPoints = Number(migrated.susPoints);
     migrated.susPoints = Number.isFinite(normalizedSusPoints) ? Math.max(0, normalizedSusPoints) : 0;
     migrated.saveVersion = Math.max(Number(saved.saveVersion) || 0, SAVE_VERSION);
     migrated.suslandUnlocked = true;
+    delete migrated.taxAccount;
     const legacyArcade = saved.jupiterGame && typeof saved.jupiterGame === 'object' && !Array.isArray(saved.jupiterGame)
       ? saved.jupiterGame.arcade
       : null;
@@ -376,10 +378,14 @@ Object.defineProperty(window.game, 'susPoints', {
   },
   set(value) {
     const nextBalance = Number(value);
+    const previousBalance = storedSusPoints;
     if (!Number.isFinite(nextBalance)) {
       storedSusPoints = 0;
     } else {
       storedSusPoints = Math.max(0, nextBalance);
+    }
+    if (Number.isFinite(nextBalance) && previousBalance > 0 && nextBalance <= 0 && window.game) {
+      window.game.totalLosses = Math.max(0, Number(window.game.totalLosses) || 0) + 1;
     }
   }
 });
@@ -387,69 +393,6 @@ Object.defineProperty(window.game, 'susPoints', {
 function setSusBalanceFromStorage(value) {
   const balance = Number(value);
   storedSusPoints = Number.isFinite(balance) ? Math.max(0, balance) : 0;
-}
-
-function ensureTaxAccount() {
-  if (!window.game.taxAccount || typeof window.game.taxAccount !== 'object' || Array.isArray(window.game.taxAccount)) {
-    window.game.taxAccount = { nextAssessmentAt: 0, bill: 0, dueAt: 0, lastFineAt: 0 };
-  }
-  const taxes = window.game.taxAccount;
-  taxes.bill = Math.max(0, Number(taxes.bill) || 0);
-  taxes.dueAt = Math.max(0, Number(taxes.dueAt) || 0);
-  taxes.lastFineAt = Math.max(0, Number(taxes.lastFineAt) || 0);
-  taxes.nextAssessmentAt = Math.max(0, Number(taxes.nextAssessmentAt) || 0);
-  if (!taxes.bill && !taxes.nextAssessmentAt) {
-    taxes.nextAssessmentAt = Date.now() + 8 * 60 * 1000 + Math.random() * 7 * 60 * 1000;
-  }
-  return taxes;
-}
-
-function updateTaxUI() {
-  const taxes = ensureTaxAccount();
-  const status = document.getElementById('tax-status');
-  const detail = document.getElementById('tax-detail');
-  const button = document.getElementById('pay-tax-btn');
-  if (!status || !detail || !button) return;
-
-  if (taxes.bill > 0) {
-    const remaining = Math.max(0, Math.ceil((taxes.dueAt - Date.now()) / 60000));
-    status.textContent = `Tax bill: ${formatCompactNumber(taxes.bill)} SUS`;
-    detail.textContent = taxes.dueAt > Date.now()
-      ? `Pay within ${remaining} minute${remaining === 1 ? '' : 's'} to avoid random fines.`
-      : 'This bill is overdue. Random fines may be deducted while it remains unpaid.';
-    button.disabled = window.game.susPoints < taxes.bill;
-    button.textContent = button.disabled ? 'Not enough SUS to pay' : `Pay ${formatCompactNumber(taxes.bill)} SUS`;
-  } else {
-    const remaining = Math.max(0, Math.ceil((taxes.nextAssessmentAt - Date.now()) / 60000));
-    status.textContent = 'No tax bill due';
-    detail.textContent = `A surprise assessment may arrive in about ${remaining} minute${remaining === 1 ? '' : 's'}.`;
-    button.disabled = true;
-    button.textContent = 'No bill to pay';
-  }
-}
-
-function processTaxAccount() {
-  const taxes = ensureTaxAccount();
-  const now = Date.now();
-  if (!taxes.bill && now >= taxes.nextAssessmentAt) {
-    taxes.bill = Math.max(250, Math.floor(window.game.susPoints * 0.03));
-    taxes.dueAt = now + 2 * 60 * 1000;
-    taxes.nextAssessmentAt = 0;
-    showSitePopup(`Surprise tax bill: ${formatCompactNumber(taxes.bill)} SUS. Pay it before the deadline.`, { type: 'warning' });
-  } else if (taxes.bill && now >= taxes.dueAt && now - taxes.lastFineAt >= 60 * 1000) {
-    taxes.lastFineAt = now;
-    if (Math.random() < 0.35) {
-      const fine = Math.min(window.game.susPoints, Math.floor(window.game.susPoints * (0.02 + Math.random() * 0.08)));
-      if (fine > 0) {
-        window.game.susPoints -= fine;
-        showSitePopup(`Tax evasion fine: ${formatCompactNumber(fine)} SUS. Pay the bill next time, genius.`, { type: 'error' });
-      }
-    }
-  }
-  saveSharedGame();
-  updateTaxUI();
-  const wallet = document.getElementById('global-sus') || document.getElementById('wallet-balance');
-  if (wallet) wallet.textContent = formatCompactNumber(window.game.susPoints);
 }
 
 function saveSharedGame() {
@@ -470,10 +413,7 @@ function saveSharedGame() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(window.game));
 }
 
-ensureTaxAccount();
 saveSharedGame();
-updateTaxUI();
-setInterval(processTaxAccount, 30 * 1000);
 
 window.addEventListener('app:before-update', (event) => {
   try {

@@ -338,7 +338,7 @@
       document.getElementById('hub-glowfish').textContent=farm.ingredients.glowfin;
       document.querySelectorAll('[data-seed-buy]').forEach(button=>{button.disabled=game.susPoints<Number(button.dataset.seedBuy);});
     }
-    function seedCostFor(seed){return Math.ceil(seed.seedCost*2*Math.pow(1.8,farm.seedPurchases[seed.id]||0));}
+    function seedCostFor(seed){return gameCost(Math.ceil(seed.seedCost*2*Math.pow(1.8,farm.seedPurchases[seed.id]||0)));}
     function farmStage(plot,now=Date.now()){
       if(!plot.plantedAt)return'empty';
       const crop=seedTypes.find(seed=>seed.id===plot.seedId)||seedTypes[0];

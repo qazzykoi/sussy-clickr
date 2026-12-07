@@ -684,18 +684,13 @@
         }
 
         function setNextPowerScaleMatchup() {
-            let a;
-            let b;
-            do {
-                a = POWERSCALE_CHARACTERS[Math.floor(Math.random() * POWERSCALE_CHARACTERS.length)];
-                do {
-                    b = POWERSCALE_CHARACTERS[Math.floor(Math.random() * POWERSCALE_CHARACTERS.length)];
-                } while (b === a);
-            } while (
-                currentPowerScaleMatchup &&
-                ((currentPowerScaleMatchup.a === a && currentPowerScaleMatchup.b === b) ||
-                    (currentPowerScaleMatchup.a === b && currentPowerScaleMatchup.b === a))
-            );
+            const previousFighters = currentPowerScaleMatchup
+                ? new Set([currentPowerScaleMatchup.a, currentPowerScaleMatchup.b])
+                : new Set();
+            const availableFighters = POWERSCALE_CHARACTERS.filter(name => !previousFighters.has(name));
+            const aIndex = Math.floor(Math.random() * availableFighters.length);
+            const a = availableFighters.splice(aIndex, 1)[0];
+            const b = availableFighters[Math.floor(Math.random() * availableFighters.length)];
 
             const matchup = { a, b };
             currentPowerScaleMatchup = matchup;
@@ -738,7 +733,6 @@
                     : `${chosen} loses. ${bet} SUS lost.`;
                 result.style.color = won ? '#00ff66' : '#ff4757';
                 choices.forEach(button => { button.disabled = false; button.classList.remove('reveal'); });
-                updateCasinoContract();
                 setNextPowerScaleMatchup();
             }, 900);
         }
@@ -851,7 +845,6 @@
         const PLINKO_CENTER_X = 260;
         const PLINKO_BIN_WIDTH = 48;
         const PLINKO_ROW_GAP = 48;
-        let plinkoFrame = 0;
         let plinkoTrail = [];
 
         function drawPlinkoBoard(ball = null, highlight = -1) {
@@ -934,37 +927,58 @@
                 points.push({ x, y: row === PLINKO_ROWS - 1 ? 425 : 55 + (row + 1) * PLINKO_ROW_GAP });
             });
 
-            return new Promise(resolve => {
+            return new Promise((resolve, reject) => {
                 const started = performance.now();
                 const segmentDuration = 300;
-                function frame(now) {
-                    const elapsed = now - started;
-                    const segment = Math.min(points.length - 2, Math.floor(elapsed / segmentDuration));
-                    const progress = Math.min(1, (elapsed - segment * segmentDuration) / segmentDuration);
-                    const from = points[segment];
-                    const to = points[segment + 1];
-                    const eased = progress * progress * (3 - 2 * progress);
-                    const ball = {
-                        x: from.x + (to.x - from.x) * eased,
-                        y: from.y + (to.y - from.y) * progress - Math.sin(progress * Math.PI) * 8
-                    };
-                    plinkoTrail.push({ ...ball });
-                    if (plinkoTrail.length > 22) plinkoTrail.shift();
-                    drawPlinkoBoard(ball, elapsed >= (points.length - 1) * segmentDuration ? slot : -1);
-                    if (elapsed < (points.length - 1) * segmentDuration) {
-                        plinkoFrame = requestAnimationFrame(frame);
-                    } else {
-                        drawPlinkoBoard(ball, slot);
+                let frameId;
+                let finished = false;
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    cancelAnimationFrame(frameId);
+                    clearTimeout(timeoutId);
+                    try {
+                        drawPlinkoBoard(points[points.length - 1], slot);
                         resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                const timeoutId = setTimeout(finish, (points.length - 1) * segmentDuration + 250);
+                function frame(now) {
+                    if (finished) return;
+                    try {
+                        const elapsed = Math.max(0, now - started);
+                        if (elapsed >= (points.length - 1) * segmentDuration) {
+                            finish();
+                            return;
+                        }
+                        const segment = Math.floor(elapsed / segmentDuration);
+                        const progress = (elapsed - segment * segmentDuration) / segmentDuration;
+                        const from = points[segment];
+                        const to = points[segment + 1];
+                        const eased = progress * progress * (3 - 2 * progress);
+                        const ball = {
+                            x: from.x + (to.x - from.x) * eased,
+                            y: from.y + (to.y - from.y) * progress - Math.sin(progress * Math.PI) * 8
+                        };
+                        plinkoTrail.push({ ...ball });
+                        if (plinkoTrail.length > 22) plinkoTrail.shift();
+                        drawPlinkoBoard(ball);
+                        frameId = requestAnimationFrame(frame);
+                    } catch (error) {
+                        finished = true;
+                        clearTimeout(timeoutId);
+                        reject(error);
                     }
                 }
-                plinkoFrame = requestAnimationFrame(frame);
+                frameId = requestAnimationFrame(frame);
             });
         }
 
         drawPlinkoBoard();
 
-        function playPlinko() {
+        async function playPlinko() {
             const button = document.getElementById('plinko-drop');
             if (button.disabled) return;
             let bet = Number(document.getElementById('plinko-bet').value);
@@ -986,14 +1000,23 @@
             document.getElementById('plinko-result').innerText = '';
             document.getElementById('plinko-path').innerText = 'Ball in play…';
             plinkoTrail = [];
-            animatePlinko(path, slot).then(() => {
+            try {
+                try {
+                    await animatePlinko(path, slot);
+                } catch (error) {
+                    console.error('Unable to animate Plinko:', error);
+                    document.getElementById('plinko-path').innerText = 'Drop failed. Your bet was not settled; please try again.';
+                    showSitePopup('Plinko could not complete the drop. Your bet was not settled.', { type: 'error', theme: 'casino' });
+                    return;
+                }
                 settleCasinoRound(currentSus, 'plinko');
                 document.getElementById('plinko-path').innerText = `Ball landed in slot ${slot + 1} · ${path.join(' → ')}`;
                 const result = document.getElementById('plinko-result');
                 result.innerText = `Multiplier: x${multiplier} | Payout: ${winnings.toLocaleString()} Sus`;
                 result.style.color = multiplier >= 1 ? '#00ff00' : '#ff3333';
+            } finally {
                 button.disabled = false;
-            });
+            }
         }
 
         // --- 3. GAME LIBRARIES: BLACKJACK ---

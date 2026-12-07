@@ -73,9 +73,51 @@ const CONSOLE_GAME_GENRES = [
   { id: 'puzzle', name: 'Puzzle indie', demand: 0.85 }
 ];
 const CAR_MODEL_TYPES = [
-  { id: 'rally', name: 'Rally coupe', demand: 1.2, price: 1.15 },
-  { id: 'sedan', name: 'Executive sedan', demand: 1, price: 1.25 },
-  { id: 'utility', name: 'Utility rover', demand: 0.9, price: 1.4 }
+  { id: 'rally', name: 'Rally coupe', demand: 1.2, price: 1.15, performance: 1.15 },
+  { id: 'sedan', name: 'Executive sedan', demand: 1, price: 1.25, performance: 1 },
+  { id: 'utility', name: 'Utility rover', demand: 0.9, price: 1.4, performance: 0.92 }
+];
+const CAR_ENGINE_TYPES = [
+  { id: 'inline4', name: 'Inline-four', power: 42, research: null },
+  { id: 'v6', name: 'V6', power: 58, research: 'powertrain-lab' },
+  { id: 'v8', name: 'V8', power: 76, research: 'advanced-powertrain' },
+  { id: 'electric', name: 'Electric twin-motor', power: 68, research: 'advanced-powertrain' }
+];
+const CAR_DISPLACEMENTS = [
+  { value: 1.6, power: -6 },
+  { value: 2, power: 0 },
+  { value: 3, power: 8 },
+  { value: 4, power: 14 }
+];
+const CAR_INDUCTION_TYPES = [
+  { id: 'natural', name: 'Naturally aspirated', power: 0, research: null },
+  { id: 'turbo', name: 'Turbocharged', power: 14, research: 'powertrain-lab' }
+];
+const CAR_PAINTS = [
+  { id: 'crimson', name: 'Crimson red', color: '#b52f3a', appeal: 1 },
+  { id: 'ion-blue', name: 'Ion blue', color: '#3180c2', appeal: 1.04 },
+  { id: 'pearl-white', name: 'Pearl white', color: '#c7d0cf', appeal: 1.06 },
+  { id: 'solar-gold', name: 'Solar gold', color: '#b89427', appeal: 1.08 },
+  { id: 'void-green', name: 'Void green', color: '#27724d', appeal: 1.03 }
+];
+const CAR_AERO_PACKAGES = [
+  { id: 'stock', name: 'Stock bodywork', performance: 0, research: null },
+  { id: 'sport', name: 'Sport package', performance: 8, research: 'wind-tunnel' },
+  { id: 'race', name: 'Track package', performance: 16, research: 'advanced-aerodynamics' }
+];
+const CAR_RESEARCH = [
+  { id: 'powertrain-lab', name: 'Powertrain materials', detail: 'Unlock V6 engines, turbocharging and improve every engine.', cost: 1800000, seconds: 45 },
+  { id: 'wind-tunnel', name: 'Computational wind tunnel', detail: 'Unlock sport bodywork and improve race pace.', cost: 2400000, seconds: 55 },
+  { id: 'lean-production', name: 'Modular assembly', detail: 'Increase batch size and shorten factory runs.', cost: 3000000, seconds: 65 },
+  { id: 'market-analytics', name: 'Customer insight lab', detail: 'Grow dealer demand and improve vehicle sales.', cost: 2200000, seconds: 50 },
+  { id: 'advanced-powertrain', name: 'Next-generation power', detail: 'Unlock V8 and electric powertrains.', cost: 6000000, seconds: 90, requires: 'powertrain-lab' },
+  { id: 'advanced-aerodynamics', name: 'Active aero systems', detail: 'Unlock the track package and improve lap times.', cost: 5200000, seconds: 80, requires: 'wind-tunnel' }
+];
+const CAR_STAFF_ROLES = [
+  { id: 'designer', name: 'Vehicle designer', detail: 'Improves new-model quality.', cost: 900000 },
+  { id: 'engineer', name: 'Development engineer', detail: 'Speeds up research.', cost: 1200000 },
+  { id: 'technician', name: 'Factory technician', detail: 'Speeds up production.', cost: 750000 },
+  { id: 'marketer', name: 'Market specialist', detail: 'Increases dealer sales.', cost: 850000 }
 ];
 
 function ensurePlanetState() {
@@ -158,10 +200,53 @@ function ensurePlanetState() {
   if (!game.voidGame.carCompany.model || typeof game.voidGame.carCompany.model !== 'object' || Array.isArray(game.voidGame.carCompany.model)) {
     game.voidGame.carCompany.model = null;
   } else {
-    game.voidGame.carCompany.model.quality = Math.min(100, Math.max(1, Number(game.voidGame.carCompany.model.quality) || 40));
-    game.voidGame.carCompany.model.inventory = Math.max(0, Number(game.voidGame.carCompany.model.inventory) || 0);
-    if (!CAR_MODEL_TYPES.some((item) => item.id === game.voidGame.carCompany.model.type)) game.voidGame.carCompany.model.type = 'rally';
+    const model = game.voidGame.carCompany.model;
+    model.quality = Math.min(100, Math.max(1, Number(model.quality) || 40));
+    model.inventory = Math.max(0, Number(model.inventory) || 0);
+    if (!CAR_MODEL_TYPES.some((item) => item.id === model.type)) model.type = 'rally';
+    if (!CAR_ENGINE_TYPES.some((item) => item.id === model.engine)) model.engine = 'inline4';
+    if (!CAR_DISPLACEMENTS.some((item) => item.value === Number(model.displacement))) model.displacement = 2;
+    if (!CAR_INDUCTION_TYPES.some((item) => item.id === model.induction)) model.induction = 'natural';
+    if (!CAR_PAINTS.some((item) => item.id === model.paint)) model.paint = 'crimson';
+    if (!CAR_AERO_PACKAGES.some((item) => item.id === model.aero)) model.aero = 'stock';
   }
+  const carCompany = game.voidGame.carCompany;
+  carCompany.researchProject = carCompany.researchProject && typeof carCompany.researchProject === 'object'
+    && CAR_RESEARCH.some((item) => item.id === carCompany.researchProject.id)
+    ? {
+      id: carCompany.researchProject.id,
+      remainingSeconds: Math.max(0, Number(carCompany.researchProject.remainingSeconds) || 0),
+      totalSeconds: Math.max(0.01, Number(carCompany.researchProject.totalSeconds) || Number(carCompany.researchProject.remainingSeconds) || 0.01)
+    }
+    : null;
+  carCompany.completedResearch = [...new Set((Array.isArray(carCompany.completedResearch) ? carCompany.completedResearch : [])
+    .filter((id) => CAR_RESEARCH.some((item) => item.id === id)))];
+  carCompany.staff = Object.fromEntries(CAR_STAFF_ROLES.map(({ id }) => [
+    id,
+    Math.max(0, Math.floor(Number(carCompany.staff?.[id]) || 0))
+  ]));
+  carCompany.staffTraining = Object.fromEntries(CAR_STAFF_ROLES.map(({ id }) => [
+    id,
+    Math.min(5, Math.max(0, Math.floor(Number(carCompany.staffTraining?.[id]) || 0)))
+  ]));
+  const morale = Number(carCompany.morale);
+  carCompany.morale = Number.isFinite(morale) ? Math.min(100, Math.max(0, morale)) : 75;
+  carCompany.production = carCompany.production && typeof carCompany.production === 'object'
+    ? {
+      units: Math.max(0, Math.floor(Number(carCompany.production.units) || 0)),
+      remainingSeconds: Math.max(0, Number(carCompany.production.remainingSeconds) || 0),
+      totalSeconds: Math.max(0, Number(carCompany.production.totalSeconds) || 0)
+    }
+    : { units: 0, remainingSeconds: 0, totalSeconds: 0 };
+  carCompany.marketingSeconds = Math.max(0, Number(carCompany.marketingSeconds) || 0);
+  carCompany.dealerLevel = Math.min(10, Math.max(0, Math.floor(Number(carCompany.dealerLevel) || 0)));
+  ['treasury', 'lifetimeRevenue', 'lifetimeCosts', 'bestLap'].forEach((key) => {
+    carCompany[key] = Math.max(0, Number(carCompany[key]) || 0);
+  });
+  ['raceWins', 'raceLosses', 'testRuns'].forEach((key) => {
+    carCompany[key] = Math.max(0, Math.floor(Number(carCompany[key]) || 0));
+  });
+  carCompany.recallPending = Boolean(carCompany.recallPending);
   game.voidGame.carCompany.modelsBuilt = Math.max(0, Number(game.voidGame.carCompany.modelsBuilt) || 0);
   game.voidGame.carCompany.unitsSold = Math.max(0, Number(game.voidGame.carCompany.unitsSold) || 0);
   game.voidGame.consoleCompany.launches ||= 0;
@@ -217,6 +302,195 @@ function durationLabel(milliseconds) {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   return [hours ? `${hours}h` : '', minutes ? `${minutes}m` : '', `${seconds}s`].filter(Boolean).join(' ');
+}
+
+function hasCarResearch(id) {
+  return game.voidGame.carCompany.completedResearch.includes(id);
+}
+
+function carStaffCount() {
+  return Object.values(game.voidGame.carCompany.staff).reduce((total, count) => total + count, 0);
+}
+
+function carResearchUnlocked(research) {
+  return !research.requires || hasCarResearch(research.requires);
+}
+
+function carResearchDuration(research) {
+  const company = game.voidGame.carCompany;
+  const engineerSpeed = 1 + company.staff.engineer * 0.1 + company.staffTraining.engineer * 0.1;
+  return research.seconds / engineerSpeed;
+}
+
+function carProductionDuration() {
+  const company = game.voidGame.carCompany;
+  const speed = 1 + company.features.factory * 0.08 + company.staff.technician * 0.15
+    + company.staffTraining.technician * 0.1 + (hasCarResearch('lean-production') ? 0.3 : 0);
+  return Math.max(12, 90 / speed);
+}
+
+function carFactoryBatchSize() {
+  const company = game.voidGame.carCompany;
+  return 2 + company.features.factory * 3 + (hasCarResearch('lean-production') ? 2 : 0);
+}
+
+function carSalesRate(model = game.voidGame.carCompany.model) {
+  const company = game.voidGame.carCompany;
+  const marketing = company.marketingSeconds > 0 ? 3 : 1;
+  const research = hasCarResearch('market-analytics') ? 1.3 : 1;
+  const staff = 1 + company.staff.marketer * 0.12 + company.staffTraining.marketer * 0.08;
+  const dealers = 1 + company.dealerLevel * 0.2;
+  const body = CAR_MODEL_TYPES.find((item) => item.id === model?.type) || CAR_MODEL_TYPES[0];
+  return 0.012 * body.demand * marketing * research * staff * dealers * (0.65 + company.morale / 250);
+}
+
+function carModelPerformance(model) {
+  if (!model) return 0;
+  const engine = CAR_ENGINE_TYPES.find((item) => item.id === model.engine) || CAR_ENGINE_TYPES[0];
+  const displacement = CAR_DISPLACEMENTS.find((item) => item.value === Number(model.displacement)) || CAR_DISPLACEMENTS[1];
+  const induction = CAR_INDUCTION_TYPES.find((item) => item.id === model.induction) || CAR_INDUCTION_TYPES[0];
+  const body = CAR_MODEL_TYPES.find((item) => item.id === model.type) || CAR_MODEL_TYPES[0];
+  const aero = CAR_AERO_PACKAGES.find((item) => item.id === model.aero) || CAR_AERO_PACKAGES[0];
+  return engine.power + displacement.power + induction.power + body.performance * 10 + aero.performance + model.quality * 0.25
+    + (hasCarResearch('powertrain-lab') ? 5 : 0)
+    + (hasCarResearch('wind-tunnel') ? 5 : 0);
+}
+
+function carUnitPrice(model) {
+  const company = game.voidGame.carCompany;
+  const body = CAR_MODEL_TYPES.find((item) => item.id === model.type) || CAR_MODEL_TYPES[0];
+  const engine = CAR_ENGINE_TYPES.find((item) => item.id === model.engine) || CAR_ENGINE_TYPES[0];
+  const displacement = CAR_DISPLACEMENTS.find((item) => item.value === Number(model.displacement)) || CAR_DISPLACEMENTS[1];
+  const induction = CAR_INDUCTION_TYPES.find((item) => item.id === model.induction) || CAR_INDUCTION_TYPES[0];
+  const paint = CAR_PAINTS.find((item) => item.id === model.paint) || CAR_PAINTS[0];
+  return 650000 * body.price * (engine.power + displacement.power + induction.power) / CAR_ENGINE_TYPES[0].power
+    * model.quality / 50 * paint.appeal * (1 + company.dealerLevel * 0.04) * (company.level + 1) * boost;
+}
+
+function carSpend(cost) {
+  const actualCost = gameCost(cost);
+  if (!spend(cost)) return false;
+  game.voidGame.carCompany.lifetimeCosts += actualCost;
+  return true;
+}
+
+function carResearchCost(research) {
+  return gameCost(research.cost * Math.pow(1.7, game.voidGame.carCompany.completedResearch.length));
+}
+
+function carStaffCost(role) {
+  return gameCost(role.cost * Math.pow(1.65, game.voidGame.carCompany.staff[role.id]));
+}
+
+function carTrainingCost(role) {
+  return gameCost(1200000 * Math.pow(1.8, game.voidGame.carCompany.staffTraining[role.id]));
+}
+
+function carMarketingCost() {
+  return gameCost(2000000 * Math.pow(1.6, game.voidGame.carCompany.dealerLevel));
+}
+
+function carDealerExpansionCost() {
+  return gameCost(8000000 * Math.pow(1.85, game.voidGame.carCompany.dealerLevel));
+}
+
+function simulateCarCompany(elapsedSeconds) {
+  const company = game.voidGame.carCompany;
+  if (!company.founded) return false;
+  const elapsed = Math.min(3600, Math.max(0, Number(elapsedSeconds) || 0));
+  let shouldRender = false;
+  const model = company.model;
+  const startingInventory = model?.inventory || 0;
+  let completedUnits = 0;
+  let productionCompletedAfter = null;
+
+  if (company.researchProject) {
+    const project = company.researchProject;
+    project.remainingSeconds = Math.max(0, project.remainingSeconds - elapsed);
+    if (project.remainingSeconds === 0) {
+      if (!company.completedResearch.includes(project.id)) company.completedResearch.push(project.id);
+      company.researchProject = null;
+      company.lastEvent = `${CAR_RESEARCH.find((item) => item.id === project.id)?.name || 'Research'} completed.`;
+      company.reputation += 1;
+      shouldRender = true;
+    }
+  }
+
+  if (company.production.remainingSeconds > 0) {
+    const remainingBeforeTick = company.production.remainingSeconds;
+    company.production.remainingSeconds = Math.max(0, company.production.remainingSeconds - elapsed);
+    if (company.production.remainingSeconds === 0) {
+      completedUnits = company.production.units;
+      productionCompletedAfter = Math.min(elapsed, remainingBeforeTick);
+      company.lastEvent = `Factory completed ${company.production.units} vehicles for dealer stock.`;
+      company.production = { units: 0, remainingSeconds: 0, totalSeconds: 0 };
+      shouldRender = true;
+    }
+  }
+
+  company.marketingSeconds = Math.max(0, company.marketingSeconds - elapsed);
+  if (model && elapsed > 0) {
+    const salesRate = carSalesRate(model);
+    const firstPeriod = productionCompletedAfter ?? elapsed;
+    const soldBeforeProduction = Math.min(startingInventory, salesRate * firstPeriod);
+    const stockAtProduction = startingInventory - soldBeforeProduction + completedUnits;
+    const timeAfterProduction = productionCompletedAfter === null ? 0 : elapsed - productionCompletedAfter;
+    const soldAfterProduction = Math.min(stockAtProduction, salesRate * timeAfterProduction);
+    const sold = soldBeforeProduction + soldAfterProduction;
+    model.inventory = Math.max(0, startingInventory + completedUnits - sold);
+    const revenue = sold * carUnitPrice(model);
+    company.unitsSold += sold;
+    company.treasury += revenue;
+    company.lifetimeRevenue += revenue;
+    company.reputation += sold * 0.08;
+  }
+  return shouldRender;
+}
+
+function updateCarCompanyLiveUI() {
+  const company = game.voidGame.carCompany;
+  const researchStatus = document.querySelector('[data-car-research-status]');
+  if (researchStatus) {
+    researchStatus.textContent = company.researchProject
+      ? `${CAR_RESEARCH.find((item) => item.id === company.researchProject.id)?.name || 'Research'} · ${durationLabel(company.researchProject.remainingSeconds * 1000)} remaining`
+      : 'No active research project';
+  }
+  const researchProgress = document.querySelector('[data-car-research-progress]');
+  if (researchProgress) {
+    researchProgress.style.width = company.researchProject
+      ? `${Math.min(100, Math.max(0, 100 * (1 - company.researchProject.remainingSeconds / company.researchProject.totalSeconds)))}%`
+      : '0%';
+  }
+  const productionStatus = document.querySelector('[data-car-production-status]');
+  if (productionStatus) {
+    productionStatus.textContent = company.production.remainingSeconds > 0
+      ? `${company.production.units} vehicles · ${durationLabel(company.production.remainingSeconds * 1000)} remaining`
+      : 'Factory idle';
+  }
+  const productionProgress = document.querySelector('[data-car-production-progress]');
+  if (productionProgress) {
+    productionProgress.style.width = company.production.totalSeconds > 0
+      ? `${Math.min(100, 100 * (1 - company.production.remainingSeconds / company.production.totalSeconds))}%`
+      : '0%';
+  }
+  const inventory = document.querySelector('[data-car-inventory]');
+  if (inventory) inventory.textContent = `${Math.floor(company.model?.inventory || 0)} vehicles`;
+  const sellStock = document.querySelector('[data-action="sell-car-stock"]');
+  if (sellStock) sellStock.disabled = (company.model?.inventory || 0) < 1;
+  const treasury = document.querySelector('[data-car-treasury]');
+  if (treasury) treasury.textContent = currency(company.treasury);
+  const collectTreasury = document.querySelector('[data-action="collect-car-treasury"]');
+  if (collectTreasury) collectTreasury.disabled = company.treasury <= 0;
+  const revenue = document.querySelector('[data-car-revenue]');
+  if (revenue) revenue.textContent = currency(company.lifetimeRevenue);
+  const costs = document.querySelector('[data-car-costs]');
+  if (costs) costs.textContent = currency(company.lifetimeCosts);
+  const profit = document.querySelector('[data-car-profit]');
+  if (profit) profit.textContent = currency(company.lifetimeRevenue - company.lifetimeCosts);
+  const campaign = document.querySelector('[data-car-campaign]');
+  if (campaign) campaign.textContent = company.marketingSeconds > 0
+    ? `${durationLabel(company.marketingSeconds * 1000)} remaining`
+    : 'No active campaign';
 }
 
 let activeVoidTab = 'mining';
@@ -353,7 +627,7 @@ function excavatorCountFor(diamondId) {
 function excavatorCostFor(diamond) {
   const count = excavatorCountFor(diamond.id);
   const mineralCostFactor = Math.pow(diamond.value / diamonds[0].value, 0.55) * (1 + diamond.tier * 0.12);
-  return Math.floor(250 * mineralCostFactor * Math.pow(2, count));
+  return Math.floor(250 * mineralCostFactor * Math.pow(1.8, count));
 }
 
 function miningRateFor(diamond) {
@@ -375,11 +649,11 @@ function bankNodeCapacity() {
 function bankNodeCost(type) {
   const nodeType = BANK_NODE_TYPES.find((item) => item.id === type);
   const owned = Object.values(game.neptuneGame.bankingApp.nodes).filter((node) => node.type === type).length;
-  return nodeType ? Math.floor(nodeType.cost * Math.pow(2, owned)) : Infinity;
+  return nodeType ? Math.floor(nodeType.cost * Math.pow(1.8, owned)) : Infinity;
 }
 
 function bankCapacityCost() {
-  return Math.floor(80000 * Math.pow(2.5, game.neptuneGame.bankingApp.capacityLevel));
+  return Math.floor(80000 * Math.pow(1.8, game.neptuneGame.bankingApp.capacityLevel));
 }
 
 function updateBankWires() {
@@ -410,21 +684,21 @@ function renderVoid() {
   const interval = voidInterval();
   const elapsed = Math.max(0, Date.now() - state.lastPayout);
   const remaining = Math.max(0, interval - elapsed);
-  const intervalCost = Math.floor(750000 * Math.pow(2, state.intervalLevel));
-  const revenueCost = Math.floor(900000 * Math.pow(2.2, state.revenueLevel));
-  const consoleCost = state.consoleCompany.founded ? Math.floor(5000000 * Math.pow(2.1, state.consoleCompany.level)) : 25000000;
-  const carCost = state.carCompany.founded ? Math.floor(9000000 * Math.pow(2.1, state.carCompany.level)) : 45000000;
+  const intervalCost = gameCost(750000 * Math.pow(1.8, state.intervalLevel));
+  const revenueCost = gameCost(900000 * Math.pow(1.8, state.revenueLevel));
+  const consoleCost = gameCost(state.consoleCompany.founded ? 5000000 * Math.pow(1.8, state.consoleCompany.level) : 25000000);
+  const carCost = gameCost(state.carCompany.founded ? 9000000 * Math.pow(1.8, state.carCompany.level) : 45000000);
   const tierLimit = Math.min(10, neptune.drillLevel + 1);
   const selected = diamonds.find((item) => item.id === neptune.selectedDiamond) || diamonds[0];
   const seamColor = diamondSeamColors[selected.id] || '#75d9ff';
   const selectedExcavators = excavatorCountFor(selected.id);
   const miningRate = miningRateFor(selected);
-  const excavatorCost = excavatorCostFor(selected);
-  const drillCost = Math.floor(800 * Math.pow(2.1, neptune.drillLevel));
+  const excavatorCost = gameCost(excavatorCostFor(selected));
+  const drillCost = gameCost(800 * Math.pow(1.8, neptune.drillLevel));
   const coin = neptune.memeCoin;
   const bank = neptune.bankingApp;
-  const coinCost = Math.floor(8000 * Math.pow(2.2, coin.level));
-  const bankCost = Math.floor(12000 * Math.pow(2.2, bank.level));
+  const coinCost = gameCost(8000 * Math.pow(1.8, coin.level));
+  const bankCost = gameCost(12000 * Math.pow(1.8, bank.level));
   const coinRate = memeCoinRate(coin);
   const bankRate = bankYieldRate(bank);
   const activeBankNodes = new Set(Object.keys(bank.nodes).slice(0, bankNodeCapacity()));
@@ -438,17 +712,76 @@ function renderVoid() {
   }).join('');
   const gameProject = state.consoleCompany.project;
   const gameProjectGenre = CONSOLE_GAME_GENRES.find((entry) => entry.id === gameProject?.genre);
-  const gameDesignCost = Math.floor(250000 * Math.pow(1.75, state.consoleCompany.launches));
-  const gameReleaseCost = Math.floor(400000 * Math.pow(1.8, state.consoleCompany.launches));
+  const consoleStatus = gameProject
+    ? 'CONCEPT IN PRODUCTION'
+    : state.consoleCompany.launches
+    ? 'STUDIO ONLINE · BETWEEN RELEASES'
+    : 'STUDIO READY · FIRST GREENLIGHT AWAITS';
+  const gameDesignCost = gameCost(250000 * Math.pow(1.75, state.consoleCompany.launches));
+  const gameReleaseCost = gameCost(400000 * Math.pow(1.8, state.consoleCompany.launches));
   const consolePipeline = gameProject
-    ? `<p class="product-brief">In development: <strong>${gameProjectGenre?.name || 'Untitled game'}</strong> · concept quality ${gameProject.quality}/100.</p><button class="action" data-action="ship-console-game" ${game.susPoints < gameReleaseCost ? 'disabled' : ''}>Release to market · ${currency(gameReleaseCost)}</button>`
+    ? `<p class="product-brief">In development: <strong>${gameProjectGenre?.name || 'Untitled game'}</strong> · concept quality ${gameProject.quality}/100.</p><div class="company-meter" role="img" aria-label="Concept quality ${gameProject.quality} percent"><span style="width:${gameProject.quality}%"></span></div><button class="action" data-action="ship-console-game" ${game.susPoints < gameReleaseCost ? 'disabled' : ''}>Release to market · ${currency(gameReleaseCost)}</button>`
     : `<label class="eyebrow" for="console-game-genre">Choose a game concept</label><select class="select" id="console-game-genre">${CONSOLE_GAME_GENRES.map((genre) => `<option value="${genre.id}">${genre.name}</option>`).join('')}</select><button class="action" data-action="design-console-game" ${game.susPoints < gameDesignCost ? 'disabled' : ''}>Greenlight concept · ${currency(gameDesignCost)}</button>`;
   const carModel = state.carCompany.model;
   const carModelType = CAR_MODEL_TYPES.find((entry) => entry.id === carModel?.type);
-  const carDesignCost = Math.floor(1000000 * Math.pow(1.8, state.carCompany.modelsBuilt));
+  const carStatus = carModel?.inventory > 0
+    ? 'DEALER STOCK READY'
+    : carModel
+    ? 'PROTOTYPE IN TESTING'
+    : state.carCompany.modelsBuilt
+    ? 'ASSEMBLY LINE READY'
+    : 'DESIGN BAY READY · FIRST MODEL AWAITS';
+  const carDesignCost = gameCost(1000000 * Math.pow(1.8, state.carCompany.modelsBuilt));
+  const carCompany = state.carCompany;
+  const carPaint = CAR_PAINTS.find((item) => item.id === carModel?.paint) || CAR_PAINTS[0];
+  const carEngine = CAR_ENGINE_TYPES.find((item) => item.id === carModel?.engine) || CAR_ENGINE_TYPES[0];
+  const carDisplacement = CAR_DISPLACEMENTS.find((item) => item.value === Number(carModel?.displacement)) || CAR_DISPLACEMENTS[1];
+  const carInduction = CAR_INDUCTION_TYPES.find((item) => item.id === carModel?.induction) || CAR_INDUCTION_TYPES[0];
+  const carAero = CAR_AERO_PACKAGES.find((item) => item.id === carModel?.aero) || CAR_AERO_PACKAGES[0];
+  const batchSize = carFactoryBatchSize();
+  const batchCost = gameCost(batchSize * 350000);
+  const staffLimit = 4 + carCompany.level * 2;
+  const staffCount = carStaffCount();
+  const carEditor = `
+    <div class="car-spec-grid">
+      <label>Vehicle segment<select class="select" id="car-model-type">${CAR_MODEL_TYPES.map((type) => `<option value="${type.id}" ${type.id === (carModel?.type || 'rally') ? 'selected' : ''}>${type.name}</option>`).join('')}</select></label>
+      <label>Powertrain<select class="select" id="car-engine-type">${CAR_ENGINE_TYPES.map((engine) => {
+        const locked = engine.research && !hasCarResearch(engine.research);
+        return `<option value="${engine.id}" ${engine.id === (carModel?.engine || 'inline4') ? 'selected' : ''} ${locked ? 'disabled' : ''}>${engine.name}${locked ? ' · R&D locked' : ''}</option>`;
+      }).join('')}</select></label>
+      <label>Displacement<select class="select" id="car-displacement">${CAR_DISPLACEMENTS.map((item) => `<option value="${item.value}" ${item.value === Number(carModel?.displacement || 2) ? 'selected' : ''}>${item.value.toFixed(1)} L</option>`).join('')}</select></label>
+      <label>Induction<select class="select" id="car-induction">${CAR_INDUCTION_TYPES.map((item) => {
+        const locked = item.research && !hasCarResearch(item.research);
+        return `<option value="${item.id}" ${item.id === (carModel?.induction || 'natural') ? 'selected' : ''} ${locked ? 'disabled' : ''}>${item.name}${locked ? ' · R&D locked' : ''}</option>`;
+      }).join('')}</select></label>
+      <label>Paint finish<select class="select" id="car-paint">${CAR_PAINTS.map((paint) => `<option value="${paint.id}" ${paint.id === (carModel?.paint || 'crimson') ? 'selected' : ''}>${paint.name}</option>`).join('')}</select></label>
+      <label>Aerodynamics<select class="select" id="car-aero">${CAR_AERO_PACKAGES.map((aero) => {
+        const locked = aero.research && !hasCarResearch(aero.research);
+        return `<option value="${aero.id}" ${aero.id === (carModel?.aero || 'stock') ? 'selected' : ''} ${locked ? 'disabled' : ''}>${aero.name}${locked ? ' · R&D locked' : ''}</option>`;
+      }).join('')}</select></label>
+    </div>
+    <p>Design cost: ${currency(carDesignCost)}. Powertrain, turbocharging and aero options require their matching research first.</p>
+    <button class="action" data-action="design-car-model" ${carModel?.inventory > 0 || game.susPoints < carDesignCost ? 'disabled' : ''}>${carModel ? 'Develop next model' : 'Design prototype'} · ${currency(carDesignCost)}</button>`;
   const carPipeline = carModel
-    ? `<p class="product-brief">Model: <strong>${carModelType?.name || 'Prototype'}</strong> · quality ${carModel.quality}/100 · inventory ${Math.floor(carModel.inventory)} units.</p><div class="button-row"><button class="action" data-action="test-car-model" ${game.susPoints < 500000 || carModel.quality >= 100 ? 'disabled' : ''}>Road-test prototype · ${currency(500000)}</button><button class="action" data-action="build-car-batch" ${game.susPoints < (2 + state.carCompany.features.factory * 3) * 350000 ? 'disabled' : ''}>Build batch · ${2 + state.carCompany.features.factory * 3} units · ${currency((2 + state.carCompany.features.factory * 3) * 350000)}</button><button class="action secondary" data-action="sell-car-stock" ${carModel.inventory < 1 ? 'disabled' : ''}>Sell to dealers</button></div><label class="eyebrow" for="car-model-type">Next model segment</label><select class="select" id="car-model-type" ${carModel.inventory > 0 ? 'disabled' : ''}>${CAR_MODEL_TYPES.map((modelType) => `<option value="${modelType.id}" ${modelType.id === carModel.type ? 'selected' : ''}>${modelType.name}</option>`).join('')}</select><button class="action secondary" data-action="design-car-model" ${carModel.inventory > 0 || game.susPoints < carDesignCost ? 'disabled' : ''}>Develop next model · ${currency(carDesignCost)}</button>`
-    : `<label class="eyebrow" for="car-model-type">Choose a vehicle segment</label><select class="select" id="car-model-type">${CAR_MODEL_TYPES.map((modelType) => `<option value="${modelType.id}">${modelType.name}</option>`).join('')}</select><button class="action" data-action="design-car-model" ${game.susPoints < carDesignCost ? 'disabled' : ''}>Design prototype · ${currency(carDesignCost)}</button>`;
+    ? `<p class="product-brief">Model: <strong>${carModelType?.name || 'Prototype'}</strong> · ${carEngine.name} ${carDisplacement.value.toFixed(1)} L · ${carInduction.name} · ${carPaint.name} · ${carAero.name} · performance ${Math.round(carModelPerformance(carModel))} · quality ${carModel.quality}/100 · <span data-car-inventory>${Math.floor(carModel.inventory)} vehicles</span>.</p><div class="company-meter" role="img" aria-label="Prototype quality ${carModel.quality} percent"><span style="width:${carModel.quality}%"></span></div><div class="car-bay ${carCompany.recallPending ? 'recall-alert' : ''}" style="--car-paint:${carPaint.color}"><div class="car-silhouette"></div><span class="car-bay-label">${carAero.name.toUpperCase()} · ${carEngine.name.toUpperCase()}</span></div><div class="car-factory-status"><span>Production: <strong data-car-production-status>${carCompany.production.remainingSeconds > 0 ? `${carCompany.production.units} vehicles · ${durationLabel(carCompany.production.remainingSeconds * 1000)} remaining` : 'Factory idle'}</strong></span><div class="company-meter"><span data-car-production-progress style="width:${carCompany.production.totalSeconds > 0 ? Math.min(100, 100 * (1 - carCompany.production.remainingSeconds / carCompany.production.totalSeconds)) : 0}%"></span></div></div><div class="button-row"><button class="action" data-action="test-car-model" ${game.susPoints < gameCost(500000) || carModel.quality >= 100 ? 'disabled' : ''}>Road-test · ${currency(gameCost(500000))}</button><button class="action" data-action="run-car-race" ${game.susPoints < gameCost(250000) ? 'disabled' : ''}>Enter race · ${currency(gameCost(250000))}</button><button class="action" data-action="build-car-batch" ${carCompany.production.remainingSeconds > 0 || game.susPoints < batchCost ? 'disabled' : ''}>Start factory run · ${batchSize} vehicles · ${currency(batchCost)}</button><button class="action secondary" data-action="sell-car-stock" ${carModel.inventory < 1 ? 'disabled' : ''}>Sell remaining stock</button></div>${carCompany.recallPending ? `<div class="car-alert"><strong>Quality alert · recall recommended</strong><p>Repair the latest production issue to restore customer confidence.</p><button class="action secondary" data-action="run-car-recall" ${game.susPoints < gameCost(1500000) ? 'disabled' : ''}>Run safety recall · ${currency(gameCost(1500000))}</button></div>` : ''}`
+    : `<p class="product-brief">No vehicle is in the design bay yet. Configure its segment, engine, displacement, induction, finish and aero package below.</p>`;
+  const researchRows = CAR_RESEARCH.map((research) => {
+    const completed = hasCarResearch(research.id);
+    const locked = !carResearchUnlocked(research);
+    const active = carCompany.researchProject?.id === research.id;
+    const researching = Boolean(carCompany.researchProject);
+    const cost = carResearchCost(research);
+    const disabled = completed || locked || researching || game.susPoints < cost;
+    const label = completed ? 'Complete' : active ? 'In progress' : locked ? 'Prerequisite needed' : researching ? 'Lab busy' : `Research · ${currency(cost)}`;
+    return `<article class="car-list-row"><div><strong>${research.name}</strong><small>${research.detail} · ${durationLabel(carResearchDuration(research) * 1000)}</small></div><button class="action secondary" data-action="start-car-research" data-id="${research.id}" ${disabled ? 'disabled' : ''}>${label}</button></article>`;
+  }).join('');
+  const staffRows = CAR_STAFF_ROLES.map((role) => {
+    const cost = carStaffCost(role);
+    const trainingCost = carTrainingCost(role);
+    return `<article class="car-list-row"><div><strong>${role.name} · ${carCompany.staff[role.id]}</strong><small>${role.detail} Skill ${carCompany.staffTraining[role.id]} / 5</small></div><div class="car-role-actions"><button class="action secondary" data-action="hire-car-staff" data-id="${role.id}" ${staffCount >= staffLimit || game.susPoints < cost ? 'disabled' : ''}>Hire · ${currency(cost)}</button><button class="action secondary" data-action="train-car-staff" data-id="${role.id}" ${!carCompany.staff[role.id] || carCompany.staffTraining[role.id] >= 5 || game.susPoints < trainingCost ? 'disabled' : ''}>Train · ${currency(trainingCost)}</button></div></article>`;
+  }).join('');
+  const marketingCost = carMarketingCost();
+  const dealerCost = carDealerExpansionCost();
   const diamondOptions = diamonds.filter((item) => item.tier <= tierLimit).map((item) => `<option value="${item.id}" ${item.id === selected.id ? 'selected' : ''}>${item.name} · ${item.family}</option>`).join('');
   const diamondRows = diamonds.map((item) => {
     const stock = Number(neptune.diamondStock[item.id]) || 0;
@@ -466,7 +799,8 @@ function renderVoid() {
       <button role="tab" aria-selected="${activeVoidTab === 'treasury'}" data-void-tab="treasury">⏱️ Treasury</button>
       <button role="tab" aria-selected="${activeVoidTab === 'coin'}" data-void-tab="coin">🪙 Meme Coin</button>
       <button role="tab" aria-selected="${activeVoidTab === 'bank'}" data-void-tab="bank">🏦 Banking</button>
-      <button role="tab" aria-selected="${activeVoidTab === 'companies'}" data-void-tab="companies">🎮 Companies</button>
+      <button role="tab" id="void-console-tab" aria-controls="void-console-panel" aria-selected="${activeVoidTab === 'console'}" data-void-tab="console">🎮 NullByte Systems</button>
+      <button role="tab" id="void-motors-tab" aria-controls="void-motors-panel" aria-selected="${activeVoidTab === 'motors'}" data-void-tab="motors">🚘 Eventide Motors</button>
     </nav>
     <section class="void-tab-panel" role="tabpanel" data-void-panel="mining" ${activeVoidTab === 'mining' ? '' : 'hidden'}>
       <div class="panel mining-workshop">
@@ -576,22 +910,28 @@ function renderVoid() {
     <section class="void-tab-panel" role="tabpanel" data-void-panel="coin" ${activeVoidTab === 'coin' ? '' : 'hidden'}>
       <div class="panel coin-terminal">
         <div class="section-heading"><h2>VOID · MEME MARKET</h2><span data-void-market-status>${coin.created ? 'MARKET OPEN' : 'NOT LAUNCHED'}</span></div>
-        ${coin.created ? `<div class="coin-topline"><div><span class="eyebrow">$VOID / SUS</span><div class="coin-price" data-void-coin-price>$0.00</div></div><div class="coin-change" data-void-coin-change>-- · live market</div></div>
+        ${coin.created ? `
+<div class="coin-topline"><div><span class="eyebrow">$VOID / SUS</span><div class="coin-price" data-void-coin-price>$0.00</div></div><div class="coin-change" data-void-coin-change>-- · live market</div></div>
           <div class="market-tape"><div><small>TREASURY</small><strong data-void-coin-treasury>${formatCoinMoney(coin.treasury)}</strong></div><div><small>HYPE RANK</small><strong>${coin.level}</strong></div><div><small>COMMUNITY</small><strong data-coin-holders>${Math.floor(coin.holders).toLocaleString()} holders</strong></div><div><small>SENTIMENT / LIQUIDITY</small><strong data-coin-market-health>${Math.round(coin.sentiment)}% · ${formatCoinMoney(coin.liquidity)}</strong></div><div><small>MARKET CAP</small><strong data-coin-market-cap>${formatCoinMoney(coin.price * coin.supply)}</strong></div><div><small>PER SECOND</small><strong>${formatCoinMoney(coinRate)}</strong></div><div><small>YOUR $VOID</small><strong data-coin-holdings>${Number(coin.owned).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tokens</strong></div></div>
           <p class="market-catalyst">Latest catalyst: <strong data-coin-catalyst>${coin.lastEvent}</strong></p>
-          <p>Viral posts and listing rumors can pump price and holders; whale exits, regulation scares, and thin liquidity can trigger sharp drops. Sentiment also affects treasury yield.</p>
+          <p>Viral posts, exchange listings, and community sentiment move the market. Trading is optional; treasury income is always collected in full.</p>
           <div class="coin-order"><label for="coin-order-quantity">Token quantity</label><input id="coin-order-quantity" type="number" min="0.01" max="1000000000" step="0.01" value="10"><span>Estimated value: <strong data-coin-order-estimate>${formatCoinMoney(coin.price * 10)}</strong></span><div class="button-row"><button class="action" data-action="buy-meme-stock">Buy $VOID</button><button class="action secondary" data-action="sell-meme-stock" ${coin.owned < 0.01 ? 'disabled' : ''}>Sell $VOID</button></div><p class="trade-message ${coin.tradeMessageType}" data-coin-trade-message role="status" aria-live="polite">${coin.tradeMessage}</p></div>
           <div class="coin-chart-tools" aria-label="Meme coin chart navigation"><span data-coin-chart-range>36 updates · live edge</span><div><button type="button" data-coin-chart-action="left" aria-label="Scroll chart left">←</button><button type="button" data-coin-chart-action="zoom-out" aria-label="Zoom out">−</button><button type="button" data-coin-chart-action="zoom-in" aria-label="Zoom in">+</button><button type="button" data-coin-chart-action="right" aria-label="Scroll chart right">→</button></div></div>
           <div class="coin-chart" aria-label="Live meme coin price chart"><svg viewBox="0 0 320 250" preserveAspectRatio="none"><defs><linearGradient id="coinGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00ff66"/><stop offset="1" stop-color="#00ff66" stop-opacity="0"/></linearGradient></defs><polygon class="chart-fill" data-void-chart-fill points="0,250 320,250 320,250"></polygon><polyline data-void-chart-line points="0,250 320,250"></polyline></svg><span class="coin-axis">MARKET UPDATES</span></div>
-          <p class="rug-warning">Treasury collections trigger a rugpull: a random 10–50% is burned before the remainder reaches your wallet.</p>
-          <div class="button-row"><button class="action" data-action="upgrade-coin" ${game.susPoints < coinCost ? 'disabled' : ''}>Fund hype · ${currency(coinCost)}</button><button class="action secondary" data-action="collect-coin" ${coin.treasury <= 0 ? 'disabled' : ''}>Collect after rugpull</button></div>` : `<p>Launch an independent token treasury. The market terminal activates after launch.</p><button class="action" data-action="create-coin" ${game.susPoints < 15000 ? 'disabled' : ''}>Launch coin · ${currency(15000)}</button>`}
+          <p class="rug-warning">Treasury yield belongs to your company; collect it any time without a penalty.</p>
+          <div class="button-row"><button class="action" data-action="upgrade-coin" ${game.susPoints < coinCost ? 'disabled' : ''}>Fund hype · ${currency(coinCost)}</button><button class="action secondary" data-action="collect-coin" ${coin.treasury <= 0 ? 'disabled' : ''}>Collect full treasury</button></div>` : `<p>Launch an independent token treasury. The market terminal activates after launch.</p><button class="action" data-action="create-coin" ${game.susPoints < gameCost(15000) ? 'disabled' : ''}>Launch coin · ${currency(gameCost(15000))}</button>`}
       </div>
     </section>
     <section class="void-tab-panel" role="tabpanel" data-void-panel="bank" ${activeVoidTab === 'bank' ? '' : 'hidden'}>
       <div class="panel bank-workbench">
         <div class="section-heading"><h2>VANTA Banking OS</h2><span>${bank.created ? 'APP LIVE' : 'NOT DEPLOYED'}</span></div>
-        ${bank.created ? `<div class="bank-dashboard"><div class="usage-ring" style="--usage:${bankUsageValue()}%"><div><strong data-void-bank-usage>${bankUsageValue()}%</strong><small>USAGE</small></div></div><div><div class="stat-row"><span>Bank treasury</span><strong data-void-bank-treasury>${currency(bank.treasury)}</strong></div><div class="stat-row"><span>Yield rank ${bank.level}</span><strong>${currency(bankRate)} / sec</strong></div><div class="stat-row"><span>Adoption bonus</span><strong>Yield scales with usage, capped at 100%</strong></div></div></div>
+        ${bank.created ? `          <div class="bank-console">
+            <div class="bank-console-heading"><div><span class="bank-live-dot"></span><span>VANTA CLEARING NETWORK</span></div><small>VOID MAINNET · LIVE</small></div>
+            <div class="bank-dashboard"><div class="usage-ring" style="--usage:${bankUsageValue()}%"><div><strong data-void-bank-usage>${bankUsageValue()}%</strong><small>ADOPTION</small></div></div><div><div class="stat-row"><span>Deposits on hand</span><strong data-void-bank-treasury>${currency(bank.treasury)}</strong></div><div class="stat-row"><span>Live yield · rank ${bank.level}</span><strong data-void-bank-rate>${currency(bankRate)} / sec</strong></div><div class="stat-row"><span>Active circuits</span><strong>${activeNodeEntries.length} / ${bankNodeCapacity()}</strong></div></div></div>
+          </div>
+          <div class="bank-network-heading"><strong>Service network</strong><span>Drag modules to tune adoption · nearby nodes reinforce each other</span></div>
           <div class="bank-node-map" data-bank-map>
+            <div class="bank-core" aria-hidden="true"><span>V</span><small>CORE</small></div>
             <svg class="bank-wires" viewBox="0 0 100 100" preserveAspectRatio="none">${bankWires}</svg>
             ${activeNodeEntries.map(([id, node]) => {
               const active = activeBankNodes.has(id);
@@ -602,41 +942,69 @@ function renderVoid() {
           <div class="section-heading"><h3>Node hardware shop</h3><span>${activeNodeEntries.length} ACTIVE / ${bankNodeCapacity()} CAPACITY · ${Math.max(0, bankNodeEntries.length - activeNodeEntries.length)} IN STORAGE</span></div>
           <div class="bank-item-shop">${bankShopTypes.map((nodeType) => {
             const owned = Object.values(bank.nodes).filter((node) => node.type === nodeType.id).length;
-            const cost = bankNodeCost(nodeType.id);
+            const cost = gameCost(bankNodeCost(nodeType.id));
             return `<article class="bank-shop-item"><div><strong>${nodeType.name} · ${owned} installed</strong><small>${nodeType.detail} +${nodeType.effect}% usage before positioning.</small></div><button class="action secondary" data-action="buy-bank-node" data-id="${nodeType.id}" ${game.susPoints < cost ? 'disabled' : ''}>Buy node · ${currency(cost)}</button></article>`;
           }).join('')}</div>
           <div class="button-row bank-shop-pages"><button class="action secondary" data-bank-shop-page="previous" ${bankShopPage === 0 ? 'disabled' : ''}>Previous nodes</button><span>Showing ${bankShopStart + 1}–${Math.min(bankShopStart + BANK_NODE_PAGE_SIZE, BANK_NODE_TYPES.length)} of ${BANK_NODE_TYPES.length} unique nodes</span><button class="action secondary" data-bank-shop-page="next" ${bankShopStart + BANK_NODE_PAGE_SIZE >= BANK_NODE_TYPES.length ? 'disabled' : ''}>More nodes</button></div>
-          <div class="button-row"><button class="action secondary" data-action="upgrade-bank-capacity" ${bankNodeCapacity() >= 12 || game.susPoints < bankCapacityCost() ? 'disabled' : ''}>Expand node capacity · ${currency(bankCapacityCost())}</button><button class="action" data-action="upgrade-bank" ${game.susPoints < bankCost ? 'disabled' : ''}>Upgrade yield · ${currency(bankCost)}</button><button class="action secondary" data-action="collect-bank">Collect deposits</button></div>` : `<p>Deploy the banking app, buy specialized service nodes, arrange them on the map, then expand the number that can run at once.</p><button class="action" data-action="create-bank" ${game.susPoints < 25000 ? 'disabled' : ''}>Open bank · ${currency(25000)}</button>`}
+          <div class="button-row"><button class="action secondary" data-action="upgrade-bank-capacity" ${bankNodeCapacity() >= 12 || game.susPoints < gameCost(bankCapacityCost()) ? 'disabled' : ''}>Expand node capacity · ${currency(gameCost(bankCapacityCost()))}</button><button class="action" data-action="upgrade-bank" ${game.susPoints < bankCost ? 'disabled' : ''}>Upgrade yield · ${currency(bankCost)}</button><button class="action secondary" data-action="collect-bank">Collect deposits</button></div>` : `<div class="bank-launch"><div class="bank-launch-mark" aria-hidden="true">V</div><div><span class="eyebrow">YOUR VOID FINANCIAL INFRASTRUCTURE</span><h3>Open the clearing house</h3><p>Deploy VANTA to bring deposits, customer adoption, and a configurable service network online.</p><div class="bank-launch-steps"><span>01 · DEPLOY APP</span><span>02 · INSTALL NODES</span><span>03 · GROW ADOPTION</span></div></div></div><button class="action" data-action="create-bank" ${game.susPoints < gameCost(25000) ? 'disabled' : ''}>Deploy VANTA · ${currency(gameCost(25000))}</button>`}
       </div>
     </section>
-    <section class="void-tab-panel" role="tabpanel" data-void-panel="companies" ${activeVoidTab === 'companies' ? '' : 'hidden'}>
-      <div class="company-grid">
-        <div class="panel console-workspace">
+    <section class="void-tab-panel" id="void-console-panel" role="tabpanel" aria-labelledby="void-console-tab" data-void-panel="console" ${activeVoidTab === 'console' ? '' : 'hidden'}>
+      <div class="panel console-workspace">
           <div class="section-heading"><h2>🎮 NullByte Systems</h2><span>${state.consoleCompany.founded ? `LINE RANK ${state.consoleCompany.level}` : 'NOT FOUNDED'}</span></div>
-          ${state.consoleCompany.founded ? `<div class="console-rig"><div class="console-chip"></div><div class="console-rig-screen"></div><div class="console-chip"></div></div>
+          ${state.consoleCompany.founded ? `<div class="company-live-status"><span class="company-live-led"></span>${consoleStatus}<span class="company-live-tag">NB / STUDIO 01</span></div><div class="console-rig"><div class="console-chip"></div><div class="console-rig-screen"></div><div class="console-chip"></div></div>
             <div class="company-metrics"><div><small>HARDWARE DPS</small><strong>${state.consoleCompany.features.hardware * 18 + 30}%</strong></div><div><small>EXCLUSIVE STUDIOS</small><strong>${state.consoleCompany.features.studio}</strong></div><div><small>FAN REPUTATION</small><strong>${state.consoleCompany.reputation}</strong></div></div>
             <p class="company-log">${state.consoleCompany.lastEvent || 'Your first release is waiting for a greenlight.'}</p>
             <div class="product-pipeline"><strong>Game studio · ${state.consoleCompany.launches} releases</strong><p>Choose a genre, greenlight a prototype, then pay the launch campaign and sell into the market. Hardware, studio and network upgrades improve quality and reach.</p>${consolePipeline}</div>
             <div class="feature-list">
-              <div class="feature-row"><div><strong>VoidRay Hardware</strong><small>Rank ${state.consoleCompany.features.hardware}</small></div><button class="action" data-action="upgrade-console-hardware" ${game.susPoints < 6000000 * Math.pow(1.8, state.consoleCompany.features.hardware) ? 'disabled' : ''}>Upgrade · ${currency(6000000 * Math.pow(1.8, state.consoleCompany.features.hardware))}</button></div>
-              <div class="feature-row"><div><strong>Launch Studios</strong><small>Rank ${state.consoleCompany.features.studio}</small></div><button class="action" data-action="upgrade-console-studio" ${game.susPoints < 9000000 * Math.pow(1.82, state.consoleCompany.features.studio) ? 'disabled' : ''}>Fund · ${currency(9000000 * Math.pow(1.82, state.consoleCompany.features.studio))}</button></div>
-              <div class="feature-row"><div><strong>Online Ecosystem</strong><small>Rank ${state.consoleCompany.features.ecosystem}</small></div><button class="action" data-action="upgrade-console-ecosystem" ${game.susPoints < 12000000 * Math.pow(1.85, state.consoleCompany.features.ecosystem) ? 'disabled' : ''}>Expand · ${currency(12000000 * Math.pow(1.85, state.consoleCompany.features.ecosystem))}</button></div>
+                <div class="feature-row"><div><strong>VoidRay Hardware</strong><small>Rank ${state.consoleCompany.features.hardware}</small></div><button class="action" data-action="upgrade-console-hardware" ${game.susPoints < gameCost(6000000 * Math.pow(1.8, state.consoleCompany.features.hardware)) ? 'disabled' : ''}>Upgrade · ${currency(gameCost(6000000 * Math.pow(1.8, state.consoleCompany.features.hardware)))}</button></div>
+                      <div class="feature-row"><div><strong>Launch Studios</strong><small>Rank ${state.consoleCompany.features.studio}</small></div><button class="action" data-action="upgrade-console-studio" ${game.susPoints < gameCost(9000000 * Math.pow(1.82, state.consoleCompany.features.studio)) ? 'disabled' : ''}>Fund · ${currency(gameCost(9000000 * Math.pow(1.82, state.consoleCompany.features.studio)))}</button></div>
+                      <div class="feature-row"><div><strong>Online Ecosystem</strong><small>Rank ${state.consoleCompany.features.ecosystem}</small></div><button class="action" data-action="upgrade-console-ecosystem" ${game.susPoints < gameCost(12000000 * Math.pow(1.85, state.consoleCompany.features.ecosystem)) ? 'disabled' : ''}>Expand · ${currency(gameCost(12000000 * Math.pow(1.85, state.consoleCompany.features.ecosystem)))}</button></div>
             </div>
-            <div class="button-row"><button class="action" data-action="upgrade-console" ${game.susPoints < consoleCost ? 'disabled' : ''}>Expand console line · ${currency(consoleCost)}</button></div>` : `<p>Build Void-native hardware, fund first-party studios, and launch a connected game ecosystem.</p><button class="action" data-action="found-console" ${game.susPoints < consoleCost ? 'disabled' : ''}>Start console company · ${currency(consoleCost)}</button>`}
-        </div>
-        <div class="panel car-workspace">
+            <div class="button-row"><button class="action" data-action="upgrade-console" ${game.susPoints < consoleCost ? 'disabled' : ''}>Expand console line · ${currency(consoleCost)}</button></div>` : `<div class="company-live-status offline"><span class="company-live-led"></span>FACILITY NOT FOUNDED<span class="company-live-tag">NB / STUDIO 01</span></div><div class="console-rig offline"><div class="console-chip"></div><div class="console-rig-screen"></div><div class="console-chip"></div></div><p>Build Void-native hardware, fund first-party studios, and launch a connected game ecosystem.</p><button class="action" data-action="found-console" ${game.susPoints < consoleCost ? 'disabled' : ''}>Open NullByte Systems · ${currency(consoleCost)}</button>`}
+      </div>
+    </section>
+    <section class="void-tab-panel" id="void-motors-panel" role="tabpanel" aria-labelledby="void-motors-tab" data-void-panel="motors" ${activeVoidTab === 'motors' ? '' : 'hidden'}>
+      <div class="panel car-workspace">
           <div class="section-heading"><h2>🚘 Eventide Motors</h2><span>${state.carCompany.founded ? `LINE RANK ${state.carCompany.level}` : 'NOT FOUNDED'}</span></div>
-          ${state.carCompany.founded ? `<div class="car-bay"><div class="car-silhouette"></div></div>
-            <div class="company-metrics"><div><small>POWERTRAIN</small><strong>${state.carCompany.features.engine * 22 + 40}%</strong></div><div><small>FACTORY UNITS</small><strong>${2 + state.carCompany.features.factory * 3}/batch</strong></div><div><small>DEALER NETWORK</small><strong>${state.carCompany.reputation} rep</strong></div></div>
-            <p class="company-log">${state.carCompany.lastEvent || 'The prototype is ready for its first crater rally.'}</p>
-            <div class="product-pipeline"><strong>Vehicle program · ${state.carCompany.modelsBuilt} prototypes · ${state.carCompany.unitsSold} units sold</strong><p>Pick a market segment, design a prototype, road-test it for quality, manufacture a batch, and sell available stock to dealers.</p>${carPipeline}</div>
+          ${state.carCompany.founded ? `<div class="company-live-status"><span class="company-live-led"></span>${carStatus}<span class="company-live-tag">EV / BAY 09</span></div>
+            <div class="company-metrics"><div><small>VEHICLE PERFORMANCE</small><strong>${Math.round(carModelPerformance(carModel))}</strong></div><div><small>FACTORY BATCH</small><strong>${batchSize} vehicles</strong></div><div><small>TEAM MORALE</small><strong>${Math.round(carCompany.morale)}%</strong></div></div>
+            <p class="company-log" aria-live="polite">${carCompany.lastEvent || 'The prototype is ready for its first crater rally.'}</p>
+            <div class="product-pipeline"><strong>Vehicle program · ${carCompany.modelsBuilt} models · ${Math.floor(carCompany.unitsSold)} units sold</strong><p>Design a model, develop its technology, build it in batches and grow demand through dealers and advertising.</p>${carPipeline}</div>
+            <div class="product-pipeline"><strong>Design studio</strong>${carEditor}</div>
             <div class="feature-list">
-              <div class="feature-row"><div><strong>Ion Engine</strong><small>Rank ${state.carCompany.features.engine}</small></div><button class="action" data-action="upgrade-car-engine" ${game.susPoints < 11000000 * Math.pow(1.82, state.carCompany.features.engine) ? 'disabled' : ''}>Tune · ${currency(11000000 * Math.pow(1.82, state.carCompany.features.engine))}</button></div>
-              <div class="feature-row"><div><strong>Void Aerodynamics</strong><small>Rank ${state.carCompany.features.aero}</small></div><button class="action" data-action="upgrade-car-aero" ${game.susPoints < 13000000 * Math.pow(1.84, state.carCompany.features.aero) ? 'disabled' : ''}>Design · ${currency(13000000 * Math.pow(1.84, state.carCompany.features.aero))}</button></div>
-              <div class="feature-row"><div><strong>Assembly Factory</strong><small>Rank ${state.carCompany.features.factory}</small></div><button class="action" data-action="upgrade-car-factory" ${game.susPoints < 16000000 * Math.pow(1.86, state.carCompany.features.factory) ? 'disabled' : ''}>Build · ${currency(16000000 * Math.pow(1.86, state.carCompany.features.factory))}</button></div>
+              <div class="feature-row"><div><strong>Ion Engine</strong><small>Rank ${carCompany.features.engine}</small></div><button class="action" data-action="upgrade-car-engine" ${game.susPoints < gameCost(11000000 * Math.pow(1.82, carCompany.features.engine)) ? 'disabled' : ''}>Tune · ${currency(gameCost(11000000 * Math.pow(1.82, carCompany.features.engine)))}</button></div>
+              <div class="feature-row"><div><strong>Void Aerodynamics</strong><small>Rank ${carCompany.features.aero}</small></div><button class="action" data-action="upgrade-car-aero" ${game.susPoints < gameCost(13000000 * Math.pow(1.84, carCompany.features.aero)) ? 'disabled' : ''}>Design · ${currency(gameCost(13000000 * Math.pow(1.84, carCompany.features.aero)))}</button></div>
+              <div class="feature-row"><div><strong>Assembly Factory</strong><small>Rank ${carCompany.features.factory}</small></div><button class="action" data-action="upgrade-car-factory" ${game.susPoints < gameCost(16000000 * Math.pow(1.86, carCompany.features.factory)) ? 'disabled' : ''}>Build · ${currency(gameCost(16000000 * Math.pow(1.86, carCompany.features.factory)))}</button></div>
             </div>
-            <div class="button-row"><button class="action" data-action="upgrade-car" ${game.susPoints < carCost ? 'disabled' : ''}>Expand vehicle line · ${currency(carCost)}</button></div>` : `<p>Engineer ion powertrains, optimize deep-space aerodynamics, and automate a vehicle assembly plant.</p><button class="action" data-action="found-car" ${game.susPoints < carCost ? 'disabled' : ''}>Start car company · ${currency(carCost)}</button>`}
-        </div>
+            <div class="car-management-grid">
+              <section class="car-management-card">
+                <div class="section-heading"><h3>Research & development</h3><span data-car-research-status>${carCompany.researchProject ? `${CAR_RESEARCH.find((item) => item.id === carCompany.researchProject.id)?.name || 'Research'} · ${durationLabel(carCompany.researchProject.remainingSeconds * 1000)} remaining` : 'No active research project'}</span></div>
+                <div class="company-meter"><span data-car-research-progress style="width:0%"></span></div>
+                <div class="car-list">${researchRows}</div>
+              </section>
+              <section class="car-management-card">
+                <div class="section-heading"><h3>People & morale</h3><span>${staffCount} / ${staffLimit} staff · ${Math.round(carCompany.morale)}% morale</span></div>
+                <div class="company-meter"><span style="width:${carCompany.morale}%"></span></div>
+                <div class="car-list">${staffRows}</div>
+                <button class="action secondary" data-action="host-car-team-day" ${carCompany.morale >= 100 || game.susPoints < gameCost(500000) ? 'disabled' : ''}>Team day · ${currency(gameCost(500000))}</button>
+              </section>
+              <section class="car-management-card">
+                <div class="section-heading"><h3>Marketing & dealers</h3><span>DEALER RANK ${carCompany.dealerLevel}</span></div>
+                <p>Sales rate: ${carSalesRate().toFixed(3)} vehicles / sec · campaign: <strong data-car-campaign>${carCompany.marketingSeconds > 0 ? `${durationLabel(carCompany.marketingSeconds * 1000)} remaining` : 'No active campaign'}</strong></p>
+                <div class="button-row"><button class="action" data-action="launch-car-campaign" ${game.susPoints < marketingCost ? 'disabled' : ''}>Launch 2-minute campaign · ${currency(marketingCost)}</button><button class="action secondary" data-action="expand-car-dealers" ${carCompany.dealerLevel >= 10 || game.susPoints < dealerCost ? 'disabled' : ''}>Expand dealer network · ${currency(dealerCost)}</button></div>
+              </section>
+              <section class="car-management-card">
+                <div class="section-heading"><h3>Company ledger</h3><span>SALES & INVESTMENT</span></div>
+                <div class="company-ledger"><span>Company treasury<strong data-car-treasury>${currency(carCompany.treasury)}</strong></span><span>Lifetime sales<strong data-car-revenue>${currency(carCompany.lifetimeRevenue)}</strong></span><span>Lifetime investments<strong data-car-costs>${currency(carCompany.lifetimeCosts)}</strong></span><span>Net operating result<strong data-car-profit>${currency(carCompany.lifetimeRevenue - carCompany.lifetimeCosts)}</strong></span></div>
+                <div class="button-row"><button class="action" data-action="collect-car-treasury" ${carCompany.treasury <= 0 ? 'disabled' : ''}>Transfer treasury to wallet</button><button class="action secondary" data-action="upgrade-car" ${game.susPoints < carCost ? 'disabled' : ''}>Expand headquarters · ${currency(carCost)}</button></div>
+              </section>
+              <section class="car-management-card">
+                <div class="section-heading"><h3>Race circuit</h3><span>${carCompany.raceWins} W · ${carCompany.raceLosses} L</span></div>
+                <p>Best lap: ${carCompany.bestLap > 0 ? `${carCompany.bestLap.toFixed(2)} sec` : 'No recorded lap'} · Enter races to earn prize money and build reputation.</p>
+                <p>Latest report: ${carCompany.lastEvent || 'Build a car to enter the circuit.'}</p>
+              </section>
+            </div>` : `<div class="company-live-status offline"><span class="company-live-led"></span>FACTORY NOT FOUNDED<span class="company-live-tag">EV / BAY 09</span></div><div class="car-bay offline"><div class="car-silhouette"></div></div><p>Engineer ion powertrains, optimize deep-space aerodynamics, and automate a vehicle assembly plant.</p><button class="action" data-action="found-car" ${game.susPoints < carCost ? 'disabled' : ''}>Open Eventide Motors · ${currency(carCost)}</button>`}
       </div>
     </section>`;
 }
@@ -712,6 +1080,8 @@ function updateVoidLiveUI() {
   });
   const bankTreasury = document.querySelector('[data-void-bank-treasury]');
   if (bankTreasury) bankTreasury.textContent = currency(neptune.bankingApp.treasury);
+  const bankRateDisplay = document.querySelector('[data-void-bank-rate]');
+  if (bankRateDisplay) bankRateDisplay.textContent = `${currency(bankRate)} / sec`;
   document.querySelectorAll('[data-void-diamond-stock]').forEach((element) => {
     const stock = Number(neptune.diamondStock[element.dataset.voidDiamondStock]) || 0;
     element.textContent = stock.toFixed(1);
@@ -726,11 +1096,13 @@ function updateVoidLiveUI() {
   if (bankUsage) bankUsage.textContent = `${bankUsageValue()}%`;
   const usageRing = document.querySelector('.usage-ring');
   if (usageRing) usageRing.style.setProperty('--usage', `${bankUsageValue()}%`);
+  updateCarCompanyLiveUI();
 }
 
 function spend(cost) {
-  if (game.susPoints < cost) return false;
-  game.susPoints -= cost;
+  const actualCost = gameCost(cost);
+  if (game.susPoints < actualCost) return false;
+  game.susPoints -= actualCost;
   return true;
 }
 
@@ -752,7 +1124,7 @@ function handleAction(action) {
     }
   }
   if (action === 'upgrade-drill') {
-    const cost = Math.floor(800 * Math.pow(2.1, neptune.drillLevel));
+    const cost = Math.floor(800 * Math.pow(1.8, neptune.drillLevel));
     if (spend(cost)) neptune.drillLevel += 1;
   }
   if (action === 'manual-mine') {
@@ -775,7 +1147,7 @@ function handleAction(action) {
   }
   if (action === 'create-bank' && !neptune.bankingApp.created && spend(25000)) neptune.bankingApp.created = true;
   if (action === 'upgrade-coin' && neptune.memeCoin.created) {
-    const cost = Math.floor(8000 * Math.pow(2.2, neptune.memeCoin.level));
+    const cost = Math.floor(8000 * Math.pow(1.8, neptune.memeCoin.level));
     if (spend(cost)) {
       neptune.memeCoin.level += 1;
       neptune.memeCoin.sentiment = Math.min(100, neptune.memeCoin.sentiment + 5);
@@ -786,7 +1158,7 @@ function handleAction(action) {
     }
   }
   if (action === 'upgrade-bank' && neptune.bankingApp.created) {
-    const cost = Math.floor(12000 * Math.pow(2.2, neptune.bankingApp.level));
+    const cost = Math.floor(12000 * Math.pow(1.8, neptune.bankingApp.level));
     if (spend(cost)) neptune.bankingApp.level += 1;
   }
   if (action === 'buy-bank-node' && neptune.bankingApp.created) {
@@ -804,21 +1176,13 @@ function handleAction(action) {
   }
   if (action === 'collect-coin' && neptune.memeCoin.treasury > 0) {
     const coin = neptune.memeCoin;
-    const rugRate = 0.1 + Math.random() * 0.4;
-    const rugLoss = coin.treasury * rugRate;
-    const payout = coin.treasury - rugLoss;
-    coin.rugLosses += rugLoss;
+    const payout = coin.treasury;
     coin.treasury = 0;
-    coin.price = clampMemePrice(coin.price * (1 - rugRate * 0.8));
-    coin.sentiment = Math.max(0, coin.sentiment - rugRate * 80);
-    coin.holders = Math.max(1, Math.floor(coin.holders * (1 - rugRate * 0.25)));
-    coin.liquidity *= 1 - rugRate * 0.5;
-    coin.lastEvent = `Treasury rugpull burned ${currency(rugLoss)} (${Math.round(rugRate * 100)}%)`;
+    coin.lastEvent = `Treasury distributed ${currency(payout)} to its owner.`;
     coin.lastEventAt = Date.now();
-    coin.history.push(coin.price);
     game.susPoints += payout;
-    setCoinTradeMessage(`Rugpull hit: ${currencyValue(rugLoss)} burned; ${currencyValue(payout)} paid out.`, 'error');
-    showSitePopup(`The rugpull burned ${currencyValue(rugLoss)} from your treasury. You trusted a meme coin.`, { type: 'error', theme: 'void' });
+    setCoinTradeMessage(`${currencyValue(payout)} treasury income collected in full.`, 'success');
+    showSitePopup(`Collected ${currencyValue(payout)} in treasury income.`, { type: 'success', theme: 'void' });
   }
   if (action === 'buy-meme-stock' || action === 'sell-meme-stock') {
     const coin = neptune.memeCoin;
@@ -869,15 +1233,71 @@ function handleAction(action) {
   }
   if (action === 'collect-bank') { game.susPoints += neptune.bankingApp.treasury; neptune.bankingApp.treasury = 0; }
   if (action === 'upgrade-revenue') {
-    const cost = Math.floor(900000 * Math.pow(2.2, state.revenueLevel));
+    const cost = Math.floor(900000 * Math.pow(1.8, state.revenueLevel));
     if (spend(cost)) state.revenueLevel += 1;
   }
   if (action === 'upgrade-interval' && voidInterval() > 150000) {
-    const cost = Math.floor(750000 * Math.pow(2, state.intervalLevel));
+    const cost = Math.floor(750000 * Math.pow(1.8, state.intervalLevel));
     if (spend(cost)) state.intervalLevel += 1;
   }
   if (action === 'found-console' && !state.consoleCompany.founded && spend(25000000)) state.consoleCompany.founded = true;
-  if (action === 'found-car' && !state.carCompany.founded && spend(45000000)) state.carCompany.founded = true;
+  if (action === 'found-car' && !state.carCompany.founded && carSpend(45000000)) state.carCompany.founded = true;
+  if (action === 'start-car-research' && state.carCompany.founded && !state.carCompany.researchProject) {
+    const company = state.carCompany;
+    const research = CAR_RESEARCH.find((item) => item.id === actionTarget.dataset.id);
+    if (research && carResearchUnlocked(research) && !hasCarResearch(research.id)
+      && carSpend(research.cost * Math.pow(1.7, company.completedResearch.length))) {
+      const seconds = carResearchDuration(research);
+      company.researchProject = { id: research.id, remainingSeconds: seconds, totalSeconds: seconds };
+      company.lastEvent = `Research started: ${research.name}.`;
+    }
+  }
+  if (action === 'hire-car-staff' && state.carCompany.founded) {
+    const company = state.carCompany;
+    const role = CAR_STAFF_ROLES.find((item) => item.id === actionTarget.dataset.id);
+    if (role && carStaffCount() < 4 + company.level * 2 && carSpend(role.cost * Math.pow(1.65, company.staff[role.id]))) {
+      company.staff[role.id] += 1;
+      company.morale = Math.min(100, company.morale + 2);
+      company.lastEvent = `Hired a ${role.name.toLowerCase()}.`;
+    }
+  }
+  if (action === 'train-car-staff' && state.carCompany.founded) {
+    const company = state.carCompany;
+    const role = CAR_STAFF_ROLES.find((item) => item.id === actionTarget.dataset.id);
+    if (role && company.staff[role.id] > 0 && company.staffTraining[role.id] < 5
+      && carSpend(1200000 * Math.pow(1.8, company.staffTraining[role.id]))) {
+      company.staffTraining[role.id] += 1;
+      company.morale = Math.min(100, company.morale + 4);
+      company.lastEvent = `${role.name} team completed skill training.`;
+    }
+  }
+  if (action === 'host-car-team-day' && state.carCompany.founded && state.carCompany.morale < 100) {
+    const company = state.carCompany;
+    if (carSpend(500000)) {
+      company.morale = Math.min(100, company.morale + 25);
+      company.lastEvent = 'A team day restored morale across the company.';
+    }
+  }
+  if (action === 'launch-car-campaign' && state.carCompany.founded) {
+    const company = state.carCompany;
+    if (carSpend(2000000 * Math.pow(1.6, company.dealerLevel))) {
+      company.marketingSeconds += 120;
+      company.lastEvent = 'A two-minute advertising campaign is driving dealer demand.';
+    }
+  }
+  if (action === 'expand-car-dealers' && state.carCompany.founded && state.carCompany.dealerLevel < 10) {
+    const company = state.carCompany;
+    if (carSpend(8000000 * Math.pow(1.85, company.dealerLevel))) {
+      company.dealerLevel += 1;
+      company.lastEvent = `Dealer network expanded to rank ${company.dealerLevel}.`;
+    }
+  }
+  if (action === 'collect-car-treasury' && state.carCompany.treasury > 0) {
+    const payout = state.carCompany.treasury;
+    state.carCompany.treasury = 0;
+    game.susPoints += payout;
+    state.carCompany.lastEvent = `Transferred ${currency(payout)} in vehicle sales to the company wallet.`;
+  }
   if (action === 'design-console-game' && state.consoleCompany.founded && !state.consoleCompany.project) {
     const company = state.consoleCompany;
     const cost = Math.floor(250000 * Math.pow(1.75, company.launches));
@@ -909,61 +1329,121 @@ function handleAction(action) {
   }
   if (action === 'design-car-model' && state.carCompany.founded) {
     const company = state.carCompany;
-    if (!company.model || company.model.inventory < 1) {
+    if ((!company.model || company.model.inventory < 1) && company.production.remainingSeconds === 0) {
       const type = CAR_MODEL_TYPES.find((entry) => entry.id === document.getElementById('car-model-type')?.value);
-      const cost = Math.floor(1000000 * Math.pow(1.8, company.modelsBuilt));
-      if (type && spend(cost)) {
-        const quality = Math.min(95, 40 + company.features.engine * 8 + company.features.aero * 6);
-        company.model = { type: type.id, quality, inventory: 0 };
+      const engine = CAR_ENGINE_TYPES.find((entry) => entry.id === document.getElementById('car-engine-type')?.value);
+      const displacement = CAR_DISPLACEMENTS.find((entry) => entry.value === Number(document.getElementById('car-displacement')?.value));
+      const induction = CAR_INDUCTION_TYPES.find((entry) => entry.id === document.getElementById('car-induction')?.value);
+      const paint = CAR_PAINTS.find((entry) => entry.id === document.getElementById('car-paint')?.value);
+      const aero = CAR_AERO_PACKAGES.find((entry) => entry.id === document.getElementById('car-aero')?.value);
+      const cost = 1000000 * Math.pow(1.8, company.modelsBuilt);
+      if (type && engine && displacement && induction && paint && aero
+        && (!engine.research || hasCarResearch(engine.research))
+        && (!induction.research || hasCarResearch(induction.research))
+        && (!aero.research || hasCarResearch(aero.research))
+        && carSpend(cost)) {
+        const quality = Math.min(98, Math.round(40 + company.features.engine * 5 + company.features.aero * 3
+          + company.staff.designer * 4 + company.staffTraining.designer * 2 + company.morale * 0.1
+          + (hasCarResearch('powertrain-lab') ? 4 : 0)));
+        company.model = {
+          type: type.id,
+          engine: engine.id,
+          displacement: displacement.value,
+          induction: induction.id,
+          paint: paint.id,
+          aero: aero.id,
+          quality,
+          inventory: 0
+        };
         company.modelsBuilt += 1;
-        company.lastEvent = `${type.name} prototype designed at quality ${quality}/100.`;
+        company.lastEvent = `${type.name} designed with ${engine.name} ${displacement.value.toFixed(1)} L ${induction.name.toLowerCase()}, ${paint.name.toLowerCase()} paint and ${aero.name.toLowerCase()} at quality ${quality}/100.`;
       }
     }
   }
   if (action === 'test-car-model' && state.carCompany.founded && state.carCompany.model && state.carCompany.model.quality < 100) {
     const company = state.carCompany;
-    if (spend(500000)) {
+    if (carSpend(500000)) {
       company.model.quality = Math.min(100, company.model.quality + 4);
       company.reputation += 1;
-      company.races += 1;
-      company.lastEvent = `Road test #${company.races} raised model quality to ${company.model.quality}/100 and grew dealer interest.`;
+      company.testRuns += 1;
+      company.lastEvent = `Road test #${company.testRuns} raised model quality to ${company.model.quality}/100 and grew dealer interest.`;
     }
   }
-  if (action === 'build-car-batch' && state.carCompany.founded && state.carCompany.model) {
+  if (action === 'run-car-race' && state.carCompany.founded && state.carCompany.model) {
     const company = state.carCompany;
-    const units = 2 + company.features.factory * 3;
+    if (carSpend(250000)) {
+      const model = company.model;
+      const performance = carModelPerformance(model);
+      const lapTime = Math.max(58, 170 - performance * 0.8 + Math.random() * 15);
+      const rivalTime = 95 + Math.random() * 45;
+      const won = lapTime < rivalTime;
+      company.races += 1;
+      company.bestLap = company.bestLap ? Math.min(company.bestLap, lapTime) : lapTime;
+      if (won) {
+        const prize = gameCost((500000 + performance * 10000) * (company.level + 1) * 2);
+        company.raceWins += 1;
+        company.reputation += 2;
+        company.morale = Math.min(100, company.morale + 3);
+        company.treasury += prize;
+        company.lifetimeRevenue += prize;
+        company.lastEvent = `Race win · ${lapTime.toFixed(2)} sec. Prize ${currency(prize)} added to company treasury.`;
+      } else {
+        company.raceLosses += 1;
+        company.morale = Math.max(0, company.morale - 2);
+        company.lastEvent = `Race ${company.races} · ${lapTime.toFixed(2)} sec. The rival edged ahead; tune the car and try again.`;
+        if (model.quality < 60 && Math.random() < 0.12) {
+          company.recallPending = true;
+          company.reputation = Math.max(0, company.reputation - 3);
+          company.lastEvent += ' A quality issue was flagged; review the recall notice.';
+        }
+      }
+    }
+  }
+  if (action === 'run-car-recall' && state.carCompany.founded && state.carCompany.recallPending
+    && state.carCompany.model && carSpend(1500000)) {
+    const company = state.carCompany;
+    company.recallPending = false;
+    company.model.quality = Math.min(100, company.model.quality + 8);
+    company.reputation += 3;
+    company.lastEvent = 'Safety recall completed; the model was repaired and dealer confidence recovered.';
+  }
+  if (action === 'build-car-batch' && state.carCompany.founded && state.carCompany.model
+    && state.carCompany.production.remainingSeconds === 0) {
+    const company = state.carCompany;
+    const units = carFactoryBatchSize();
     const cost = units * 350000;
-    if (spend(cost)) {
-      company.model.inventory += units;
-      company.lastEvent = `Factory completed ${units} ${CAR_MODEL_TYPES.find((entry) => entry.id === company.model.type)?.name || 'vehicles'} for dealer stock.`;
+    if (carSpend(cost)) {
+      const seconds = carProductionDuration();
+      company.production = { units, remainingSeconds: seconds, totalSeconds: seconds };
+      company.lastEvent = `Factory started a ${units}-vehicle production run.`;
     }
   }
   if (action === 'sell-car-stock' && state.carCompany.founded && state.carCompany.model?.inventory >= 1) {
     const company = state.carCompany;
     const model = company.model;
     const type = CAR_MODEL_TYPES.find((entry) => entry.id === model.type) || CAR_MODEL_TYPES[0];
-    const demand = Math.max(1, Math.floor((2 + Math.floor(company.reputation / 5) + company.level) * type.demand * (0.6 + Math.random())));
+    const demand = Math.max(1, Math.floor((1 + Math.floor(company.reputation / 15) + company.dealerLevel) * type.demand * (0.6 + Math.random())));
     const sold = Math.min(Math.floor(model.inventory), demand);
     if (sold > 0) {
-      const unitPrice = 850000 * type.price * model.quality / 50 * (1 + company.reputation * 0.005) * (company.level + 1) * boost;
-      const revenue = Math.floor(sold * unitPrice);
+      const revenue = Math.floor(sold * carUnitPrice(model));
       model.inventory -= sold;
       company.unitsSold += sold;
       company.reputation += Math.max(1, Math.floor(sold / 2));
-      game.susPoints += revenue;
-      company.lastEvent = `Dealers sold ${sold} ${type.name} units for ${currency(revenue)}; ${Math.floor(model.inventory)} remain in stock.`;
+      company.treasury += revenue;
+      company.lifetimeRevenue += revenue;
+      company.lastEvent = `Dealers sold ${sold} ${type.name} units for ${currency(revenue)}; proceeds are in the company treasury.`;
     }
   }
   if (action === 'upgrade-console' && state.consoleCompany.founded) {
-    const cost = Math.floor(5000000 * Math.pow(2.1, state.consoleCompany.level));
+    const cost = Math.floor(5000000 * Math.pow(1.8, state.consoleCompany.level));
     if (spend(cost)) state.consoleCompany.level += 1;
   }
   if (action === 'upgrade-car' && state.carCompany.founded) {
-    const cost = Math.floor(9000000 * Math.pow(2.1, state.carCompany.level));
-    if (spend(cost)) state.carCompany.level += 1;
+    const cost = Math.floor(9000000 * Math.pow(1.8, state.carCompany.level));
+    if (carSpend(cost)) state.carCompany.level += 1;
   }
   const consoleFeatureCosts = { hardware: 6000000, studio: 9000000, ecosystem: 12000000 };
-  const consoleFeatureGrowth = { hardware: 2.2, studio: 2.25, ecosystem: 2.3 };
+  const consoleFeatureGrowth = { hardware: 1.8, studio: 1.82, ecosystem: 1.85 };
   if (action.startsWith('upgrade-console-')) {
     const feature = action.replace('upgrade-console-', '');
     if (state.consoleCompany.founded && consoleFeatureCosts[feature]) {
@@ -972,12 +1452,12 @@ function handleAction(action) {
     }
   }
   const carFeatureCosts = { engine: 11000000, aero: 13000000, factory: 16000000 };
-  const carFeatureGrowth = { engine: 2.25, aero: 2.3, factory: 2.35 };
+  const carFeatureGrowth = { engine: 1.82, aero: 1.84, factory: 1.86 };
   if (action.startsWith('upgrade-car-')) {
     const feature = action.replace('upgrade-car-', '');
     if (state.carCompany.founded && carFeatureCosts[feature]) {
       const cost = Math.floor(carFeatureCosts[feature] * Math.pow(carFeatureGrowth[feature], state.carCompany.features[feature]));
-      if (spend(cost)) state.carCompany.features[feature] += 1;
+      if (carSpend(cost)) state.carCompany.features[feature] += 1;
     }
   }
   checkPlanetProgress();
@@ -1081,6 +1561,7 @@ function tick() {
   const now = Date.now();
   const elapsedSeconds = Math.max(0, (now - (neptune.lastSimulationAt || now)) / 1000);
   neptune.lastSimulationAt = now;
+  const carNeedsRender = simulateCarCompany(elapsedSeconds);
 
   neptune.memeCoin.treasury += memeCoinRate(neptune.memeCoin) * elapsedSeconds;
   neptune.bankingApp.treasury += bankYieldRate(neptune.bankingApp) * elapsedSeconds;
@@ -1127,6 +1608,10 @@ function tick() {
   }
   checkPlanetProgress();
   updateVoidLiveUI();
+  if (carNeedsRender) {
+    save();
+    render();
+  }
 }
 
 function render() {

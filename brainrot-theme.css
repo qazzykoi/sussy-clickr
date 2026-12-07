@@ -6,7 +6,7 @@
     --border: #38333b;
     --muted: #aaa6b0;
     --text: #f5f2f5;
-    --accent: #00ff66;
+    --accent: #ff0800;
     --green: #2ed573;
     --red: #ff444f;
     --gold: #ffcc00;
@@ -20,11 +20,11 @@ body {
         radial-gradient(ellipse at 50% 0, #30101855, transparent 56%),
         radial-gradient(ellipse at 90% 85%, #10252244, transparent 38%);
     color: var(--text);
-    font-family: Impact, "Arial Black", sans-serif;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
 }
 
 h1, h2, h3 {
-    font-family: Impact, "Arial Black", sans-serif;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
     font-weight: 900;
     letter-spacing: .02em;
     text-shadow: 2px 2px 0 #111;
@@ -59,7 +59,7 @@ h3 { color: #fff !important; }
     border-radius: 7px !important;
     background: #201b20 !important;
     color: #eee !important;
-    font-family: Impact, "Arial Black", sans-serif;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
     letter-spacing: .03em;
     text-shadow: none;
     transition: background .15s, border-color .15s, transform .15s;
@@ -103,7 +103,7 @@ h3 { color: #fff !important; }
 
 button:not(#main-clicker) {
     border-radius: 6px;
-    font-family: Impact, "Arial Black", sans-serif;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
     letter-spacing: .025em;
 }
 button:not(#main-clicker):hover:not(:disabled) {
